@@ -89,13 +89,13 @@ export default function Profile() {
 
     return (
         <>
-        <div className='h-screen'>
+        <div className='h-screen relative'>
             <div className='fixed top-0 inset-x-0 -z-10 h-64 w-full bg-[#4D5151] rounded-b-[700px] blur-md opacity-50 mx-auto'></div>
             <div className='flex justify-between items-center absolute top-0 sm:px-8 px-4 mt-5 w-full'>
                 <h1 className='text-3xl font-semibold text-[#7c7c7c]'>Convora</h1>
                 <IoChatbubbleEllipsesOutline className='text-[#7c7c7c] h-8 w-8' />
             </div>
-            <div className='flex flex-col justify-center items-center h-full'>
+            <div className='flex flex-col justify-center items-center absolute left-1/2 top-1/2 -translate-x-1/2 sm:-translate-y-1/2 -translate-y-2/3'>
                 <div className='relative'>
                     <img src={userDetails.profilePicture} alt="User profile image" className='rounded-full w-32 h-32' />
                     <Link href={"/edit-profile"}>
@@ -127,7 +127,7 @@ export default function Profile() {
                 </div>
             </div>
         </div>
-        <div className='flex items-center gap-2 absolute right-2 bottom-20 text-xl font-semibold cursor-pointer p-2' onClick={logout}>
+        <div className='flex items-center gap-2 absolute right-2 sm:bottom-20 bottom-36 text-xl font-semibold cursor-pointer p-2' onClick={logout}>
             <FiLogOut />
             <p>Log out</p>
         </div>

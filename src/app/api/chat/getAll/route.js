@@ -85,6 +85,18 @@ export async function GET(req) {
               ""
             ]
           },
+          video: {
+            $ifNull: [
+              { $arrayElemAt: ["$messages.video", 0] },
+              ""
+            ]
+          },
+          file: {
+            $ifNull: [
+              { $arrayElemAt: ["$messages.file", 0]},
+              ""
+            ]
+          },
           sendByUsername: {
             $ifNull: [
               { $arrayElemAt: ["$sendByUser.username", 0] },

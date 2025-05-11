@@ -162,12 +162,6 @@ export default function Chat() {
         });
     
         const data = await response.json();
-
-		if (imageInputRef.current) {
-			imageInputRef.current.value = null;
-		}
-
-        console.log(data)
 	}
 
 	async function sendSystemMessage(text) {
@@ -756,7 +750,8 @@ export default function Chat() {
 							</div>))}
 						</div>
 					)}
-					<FaCamera className='text-[#7C01F6] absolute right-2 top-3 cursor-pointer' />
+					<FaCamera className='text-[#7C01F6] absolute right-2 top-3 cursor-pointer' onClick={() => imageInputRef.current.click() } />
+					<input type="file" accept='image/*' className='hidden' ref={imageInputRef} onChange={(e) => sendImage(e)} />
 					{isRecording && <div className='rounded-md bg-[#272626] text-slate-400 text-base pl-2 pr-7 w-full h-full py-2 outline-none absolute top-0 flex justify-between items-center'><p>{formatTime(holdTime)}</p><p>&lt; Slide to cancel</p></div>}
 					{!msg && (
                         <>
