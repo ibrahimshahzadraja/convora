@@ -24,7 +24,6 @@ export default function ChatPage() {
         const data = await res.json();
         
         if(data.success){
-            console.log(data.data)
             setRooms(data.data);
             setFilteredRooms(data.data);
         }

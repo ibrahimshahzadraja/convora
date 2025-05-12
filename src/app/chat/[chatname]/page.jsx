@@ -59,8 +59,6 @@ export default function Chat() {
 			});
 			const data = await response.json();
 
-			console.log(data.data);
-
 			if(!data.success){
 				router.push("/");
 			} else{
@@ -101,8 +99,6 @@ export default function Chat() {
 		const messageId = uuidv4();
 
 		const replyObj = {id: messageId, isReply: reply.replyId ? true : false, replyText: reply.replyText ? reply.replyText : "", replyImage: reply.replyImage, replyVideo: reply.replyVideo, replyAudio: reply.replyAudio, replyFile: {fileUrl: reply.replyFile.fileUrl, fileName: reply.replyFile.fileName}, replyUsername: reply.replyUsername}
-
-		console.log(replyObj)
 
         socket.emit("sendMessage", { chatname, profilePicture: chatDetails.profilePicture, allUsers: chatDetails.memberUsernames, username: userName ,message: msg, replyObj });
 		setMessages(m => [...m, {...replyObj, text: msg, image: {imageUrl: "", imageName: ""},voice: "",video: {videoUrl: "", videoName: ""},file: {fileUrl: "", fileName: ""}, isSystemMessage: false, username: userName, isSentByMe: true, createdAt: new Date().toISOString()}])
@@ -442,7 +438,6 @@ export default function Chat() {
 			});
 			
 			socket.on("message", (username, message, replyObj) => {
-				console.log('Received message:', message, replyObj);
 				setMessages(m => [...m, {...replyObj, text: message, image: {imageUrl: "", imageName: ""},voice: "",video: {videoUrl: "", videoName: ""},file: {fileUrl: "", fileName: ""}, username, isSentByMe: false, createdAt: new Date().toISOString()}]);
 			});
 			

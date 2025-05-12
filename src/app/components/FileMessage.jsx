@@ -5,8 +5,6 @@ import { HiOutlineDownload } from "react-icons/hi";
 
 export default function FileMessage({downloadFile, message, isReply}) {
 
-    console.log(message);
-
   return (
     <div className='bg-[#0D0D0D] flex items-center justify-between rounded-md m-1 px-4 py-1 min-w-[250px]'>
         <div className='flex items-center'>

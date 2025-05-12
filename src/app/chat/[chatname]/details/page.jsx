@@ -151,8 +151,6 @@ export default function Details() {
 
         const data = await response.json();
 
-        console.log(data);
-
         if(data.success){
             toast.success(data.message);
             socket.emit("userJoined", {chatname, username: data.data.username, text: `${userName} added ${data.data.username}`, profilePicture: data.data.profilePicture});

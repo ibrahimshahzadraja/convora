@@ -23,8 +23,6 @@ export default function Signup() {
     const onSubmit = async (info) => {
         const formData = new FormData(document.getElementById('signup-form'));
     
-        console.log(formData);
-    
         const response = await fetch("/api/users/signup", {
             method: 'POST',
             body: formData,

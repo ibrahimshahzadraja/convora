@@ -27,7 +27,6 @@ async function kick(username) {
     const data = await response.json();
 
     if(data.success){
-        console.log(username);
         setChatDetails(prevDetails => ({
             ...prevDetails,
             memberDetails: prevDetails.memberDetails.filter(member => member.username !== username),

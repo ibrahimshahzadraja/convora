@@ -35,7 +35,6 @@ export default function EditProfile() {
                     body: formData,
                 })
             const data = await response.json();
-            console.log(data)
             if(data.success){
                 if(data.data.isUsernameChanged){
                     localStorage.setItem("username", data.data.username);

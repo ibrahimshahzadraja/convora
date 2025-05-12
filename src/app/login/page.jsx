@@ -18,7 +18,6 @@ export default function Login(){
             body: JSON.stringify(info),
           });
           const data = await response.json();
-          console.log(data);
           if(data.data?.isVerified === false){
             router.push("/verify");
           }
