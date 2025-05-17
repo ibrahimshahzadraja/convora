@@ -5,6 +5,7 @@ import mongoose from "mongoose";
 import auth from "@/helpers/auth";
 import { uploadOnCloudinary } from "@/lib/uploadOnCloudinary";
 import { sendEmail } from "@/lib/resend";
+import fileSchema from "@/schemas/fileSchema";
 
 export async function POST(req){
     
@@ -52,6 +53,10 @@ export async function POST(req){
         isPasswordChanged = true;
     }
     if(profilePicture.size){
+        let error = fileSchema(profilePicture, 3, "Image");
+        if(error){
+            return new ApiResponse(error, null, false, 400);
+        }
         let url = await uploadOnCloudinary(profilePicture, 'image');
         user.profilePicture = url;
         isProfilePictureChanged = true;

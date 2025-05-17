@@ -11,7 +11,7 @@ export const signUpSchema = z.object({
         .refine((file) => file.size <= 3 * 1024 * 1024, {
             message: 'File size must be less than 3MB'
         })
-        .refine((file) => ['image/jpeg', 'image/png'].includes(file.type), {
-            message: 'Invalid file type. Only JPEG and PNG are allowed'
+        .refine((file) => file.type.startsWith('image/'), {
+            message: 'Invalid file type. Only image files are allowed'
         })
 });

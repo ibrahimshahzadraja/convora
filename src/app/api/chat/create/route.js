@@ -4,6 +4,7 @@ import { dbConnect } from "@/dbConfig/dbConfig";
 import auth from "@/helpers/auth";
 import { uploadOnCloudinary } from "@/lib/uploadOnCloudinary";
 import { createChatSchema } from "@/schemas/createChatSchema";
+import fileSchema from "@/schemas/fileSchema";
 
 export async function POST(req) {
     
@@ -24,7 +25,6 @@ export async function POST(req) {
     const data = {
         chatname,
         password,
-        profilePicture,
     }
 
     const result = createChatSchema.safeParse(data);
@@ -41,6 +41,10 @@ export async function POST(req) {
 
     let url = "/images/default-icon.jpeg";
     if(profilePicture.size){
+        let error = fileSchema(profilePicture, 3, "Image");
+        if(error){
+            return new ApiResponse(error, null, false, 500);
+        }
         url = await uploadOnCloudinary(profilePicture, 'image');
 
         if(!url) {

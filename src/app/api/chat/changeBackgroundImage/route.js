@@ -3,6 +3,7 @@ import ApiResponse from "@/helpers/ApiResponse";
 import { dbConnect } from "@/dbConfig/dbConfig";
 import auth from "@/helpers/auth";
 import { uploadOnCloudinary } from "@/lib/uploadOnCloudinary";
+import fileSchema from "@/schemas/fileSchema";
 
 export async function POST(req) {
 
@@ -23,7 +24,7 @@ export async function POST(req) {
         return new ApiResponse("Chatname is required", null, false, 400);
     }
 
-    if(!backgroundImage) {
+    if(!backgroundImage.size) {
         return new ApiResponse("Background Image is required", null, false, 400);
     }
 
@@ -36,7 +37,12 @@ export async function POST(req) {
     if(chat.owner.toString() !== userId) {
         return new ApiResponse("Unauthorized", null, false, 401);
     }
+    
+    let error = fileSchema(backgroundImage, 3, "Image");
+    if(error){
+        return new ApiResponse(error, null, false, 400);
 
+    }
     const url = await uploadOnCloudinary(backgroundImage);
 
     if(!url) {

@@ -5,6 +5,7 @@ import Message from "@/models/Message";
 import Chat from "@/models/Chat";
 import { uploadOnCloudinary } from "@/lib/uploadOnCloudinary";
 import mongoose from "mongoose";
+import fileSchema from "@/schemas/fileSchema";
 
 export async function POST(req) {
 
@@ -41,14 +42,34 @@ export async function POST(req) {
     if(!id){
         return new ApiResponse("Message Id is missing", null, false, 400);
     }
-
+    
     if(type == "image"){
+        let error = fileSchema(file, 3, "Image");
+        if(error){
+            return new ApiResponse(error, null, false, 400);
+        }
         image = await uploadOnCloudinary(file, type);
     } else if(type == "video"){
+        let error = fileSchema(file, 3, "Video");
+        if(error){
+            return new ApiResponse(error, null, false, 400);
+        }
         video = await uploadOnCloudinary(file, type);
     } else if(type == "voice"){
+        let error = fileSchema(file, 3, "Audio");
+        if(error){
+            return new ApiResponse(error, null, false, 400);
+        }
         voice = await uploadOnCloudinary(file, type);
     } else if(type == "file"){
+        if(file.size){
+            if(file.size > 3 * 1024 * 1024){
+                return new ApiResponse("File size must be less than 3MB", null, false, 400);
+            }
+            if(!file.startsWith("application/") && !file.startsWith("text/") && !file.startsWith("image/") && !file.startsWith("video/") && !file.startsWith("audio/")){
+                return new ApiResponse("File type not supported", null, false, 400);
+            }
+        }
         fileUrl = await uploadOnCloudinary(file, type);
     }
     

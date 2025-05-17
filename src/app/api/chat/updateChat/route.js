@@ -5,6 +5,7 @@ import mongoose from "mongoose";
 import auth from "@/helpers/auth";
 import { uploadOnCloudinary } from "@/lib/uploadOnCloudinary";
 import Chat from "@/models/Chat";
+import fileSchema from "@/schemas/fileSchema";
 
 export async function POST(req){
     
@@ -47,16 +48,27 @@ export async function POST(req){
         if(chatWithSameName){
             return new ApiResponse("Chat with this name already exists", null, false, 400)
         }
-        chat.chatname = convoname;
         isChatnameChanged = true;
+    }
+
+    let url;
+    if(profilePicture.size){
+        let error = fileSchema(profilePicture, 3, "Image");
+        if(error){
+            return new ApiResponse(error, null, false, 500);
+        }
+        url = await uploadOnCloudinary(profilePicture, 'image');
+        isProfilePictureChanged = true;
+    }
+
+    if(isChatnameChanged){
+        chat.chatname = convoname;
+    }
+    if(isProfilePictureChanged){
+        chat.profilePicture = url;
     }
     if(password){
         chat.password = password;
-    }
-    if(profilePicture.size){
-        let url = await uploadOnCloudinary(profilePicture, 'image');
-        chat.profilePicture = url;
-        isProfilePictureChanged = true;
     }
 
     await chat.save();
