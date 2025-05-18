@@ -6,7 +6,7 @@ self.addEventListener('push', function(event) {
       body: message,
       icon,
       data: {
-        url: `https://chatapp-test-ashy.vercel.app/chat/${title}`
+        url: `https://convora.site/chat/${encodeURIComponent(title)}`
       }
     };
 

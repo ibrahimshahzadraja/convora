@@ -16,6 +16,7 @@ import FileSend from '@/app/components/FileSend';
 import FileMessage from '@/app/components/FileMessage';
 
 let typingTimeout;
+let recordingTimeout;
 
 export default function Chat() {
     let { chatname } = useParams();
@@ -24,6 +25,7 @@ export default function Chat() {
 	chatname = decodeURIComponent(chatname);
 
 	const [isTyping, setIsTyping] = useState(false);
+	const [isRecordingAudio, setIsRecordingAudio] = useState(false);
 	const [messages, setMessages] = useState([]);
 	const [chatDetails, setChatDetails] = useState({});
     const [msg, setMsg] = useState("");
@@ -124,23 +126,10 @@ export default function Chat() {
 
 	async function sendImage(e) {
 		const file = e.target.files[0];
-		const reader = new FileReader();
 
 		setFileAttachClicked(false);
 		const messageId = uuidv4();
 		const replyObj = {id: messageId, isReply: reply.replyId ? true : false, replyText: reply.replyText ? reply.replyText : "", replyImage: reply.replyImage, replyVideo: reply.replyVideo, replyAudio: reply.replyAudio, replyFile: {fileUrl: reply.replyFile.fileUrl, fileName: reply.replyFile.fileName}, replyUsername: reply.replyUsername}
-	
-		reader.onloadend = () => {
-		  const base64Image = reader.result;
-		  setImage(base64Image);
-		  socket.emit('sendImage', {chatname, username: userName, image: base64Image, imageName: file.name, replyObj});
-		  setMessages(m => [...m, {...replyObj, text: "", image: {imageUrl: base64Image, imageName: file.name},voice: "",video: {videoUrl: "", videoName: ""},file: {fileUrl: "", fileName: ""}, isSystemMessage: false, username: userName, isSentByMe: true, createdAt: new Date().toISOString()}])
-		};
-	
-		if (file) {
-		  reader.readAsDataURL(file);
-		}
-
 
 		const formData = new FormData()
 		formData.append('file', file);
@@ -158,6 +147,11 @@ export default function Chat() {
         });
     
         const data = await response.json();
+
+		if(data.success){
+			socket.emit('sendImage', {chatname, username: userName, image: data.data.fileUrl, imageName: data.data.fileName, replyObj, allUsers: chatDetails.memberUsernames,});
+			setMessages(m => [...m, {...replyObj, text: "", image: {imageUrl: data.data.fileUrl, imageName: data.data.fileName},voice: "",video: {videoUrl: "", videoName: ""},file: {fileUrl: "", fileName: ""}, isSystemMessage: false, username: userName, isSentByMe: true, createdAt: new Date().toISOString()}])
+		}
 	}
 
 	async function sendSystemMessage(text) {
@@ -202,6 +196,7 @@ export default function Chat() {
 			mediaRecorderRef.current.start();
 			startTimer();
 			setHoldTime(0);
+			socket.emit('user-recording', chatname);
 			if(type === "Desktop"){
 				setIsDesktopRecording(true);
 			} else{
@@ -222,6 +217,7 @@ export default function Chat() {
 	  
 	const stopRecording = () => {
 		if (mediaRecorderRef.current) {
+			socket.emit('user-stopped-recording', chatname);
 			mediaRecorderRef.current.stop();
 			mediaRecorderRef.current.onstop = async() => {
 			const messageId = uuidv4();
@@ -232,7 +228,7 @@ export default function Chat() {
 			const audioURL = URL.createObjectURL(audioBlob);
 			const audioFile = new File([audioBlob], 'voice.mp3', { type: 'audio/mp3' });
 		
-			socket.emit('send-voice', { username: userName, chatname, audioBlob, replyObj});
+			socket.emit('send-voice', { username: userName, chatname, audioBlob, replyObj, allUsers: chatDetails.memberUsernames,});
 			setMessages((m) => [...m, {...replyObj, text: '', image: {imageUrl: "", imageName: ""},voice: audioURL,video: {videoUrl: "", videoName: ""},file: {fileUrl: "", fileName: ""}, isSystemMessage: false, username: userName, isSentByMe: true, createdAt: new Date().toISOString()}]);
 
 			await sendVoice(audioFile, messageId);
@@ -340,7 +336,7 @@ export default function Chat() {
 
 		if(data.success){
 			setMessages((m) => [...m,{...replyObj, text: '', image: {imageUrl: "", imageName: ""},voice: "",video: {videoUrl: "", videoName: ""}, file: {fileUrl: data.data.fileUrl, fileName: data.data.fileName}, isSystemMessage: false, username: userName, isSentByMe: true, createdAt: new Date().toISOString()}]);
-			socket.emit("send-file", {username: userName, chatname, fileUrl: data.data.fileUrl, fileName: data.data.fileName, replyObj});
+			socket.emit("send-file", {username: userName, chatname, fileUrl: data.data.fileUrl, fileName: data.data.fileName, replyObj, allUsers: chatDetails.memberUsernames});
 		}
 	}
 	
@@ -370,7 +366,7 @@ export default function Chat() {
 
 		if(data.success){
 			setMessages((m) => [...m,{...replyObj, text: '', image: {imageUrl: "", imageName: ""},voice: "",video: {videoUrl: data.data.fileUrl, videoName: data.data.fileName},file: {fileUrl: "", fileName: ""}, isSystemMessage: false, username: userName, isSentByMe: true, createdAt: new Date().toISOString()}]);
-			socket.emit("send-video", {username: userName, chatname, videoUrl: data.data.fileUrl, videoName: data.data.fileName, replyObj});
+			socket.emit("send-video", {username: userName, chatname, videoUrl: data.data.fileUrl, videoName: data.data.fileName, replyObj, allUsers: chatDetails.memberUsernames});
 			setReply({replyId: "", replyUsername: "", replyText: "", replyImage: "", replyVideo: "", replyAudio: "", replyFile: {fileUrl: "", fileName: ""}});
 		}
 	}
@@ -492,6 +488,12 @@ export default function Chat() {
 			});
 			socket.on('user-stopped-typing', () => {
 				setIsTyping(false);
+			});
+			socket.on('user-recording', () => {
+				setIsRecordingAudio(true);
+			});
+			socket.on('user-stopped-recording', () => {
+				setIsRecordingAudio(false);
 			});
 			socket.on("chatProfileUpdate", (oldName, newName, profilePicture, message) => {
 				setChatDetails(cd => ({...cd, chatname: newName, profilePicture}));
@@ -673,7 +675,7 @@ export default function Chat() {
 										<img src={message.image.imageUrl} alt={message.image.imageName} className="w-[350px] h-[200px] m-2" />
 										<div className='text-xs absolute bottom-0 right-0 m-1'>{new Date(message.createdAt).toLocaleTimeString('en-US', {hour: 'numeric',minute: 'numeric',hour12: true})}</div>
 									</div> }
-					{message.isSystemMessage && <div className='text-gray-300 text-sm'>{message.text}</div> }
+					{message.isSystemMessage && <div className='text-gray-300 text-sm text-center'>{message.text}</div> }
 					{message.voice && <audio controls className='max-sm:w-[60vw]'>
 											<source src={message.voice} type='audio/mp3' />
 										</audio>}
@@ -713,7 +715,9 @@ export default function Chat() {
 									</div> }
 				</div>
 			))}
-			{isTyping && <p className='bg-gray-900 text-gray-300 px-3 py-2 my-2 mx-2 rounded-md w-fit'>User is typing...</p>}
+			{isRecordingAudio ? (<p className='bg-gray-900 text-gray-300 px-3 py-2 my-2 mx-2 rounded-md w-fit'>User is recording audio...</p>) : 
+			isTyping ? (<p className='bg-gray-900 text-gray-300 px-3 py-2 my-2 mx-2 rounded-md w-fit'>User is typing...</p>) : null}
+
 		</div>
 		<div className="sticky bottom-0 select-none">
 			<div className='w-full flex items-center bg-[#1F1F1F] gap-4 py-4 justify-center relative'>
