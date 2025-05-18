@@ -149,7 +149,7 @@ export default function Chat() {
         const data = await response.json();
 
 		if(data.success){
-			socket.emit('sendImage', {chatname, username: userName, image: data.data.fileUrl, imageName: data.data.fileName, replyObj, allUsers: chatDetails.memberUsernames,});
+			socket.emit('sendImage', {chatname, username: userName, image: data.data.fileUrl, imageName: data.data.fileName, replyObj, allUsers: chatDetails.memberUsernames, profilePicture: chatDetails.profilePicture});
 			setMessages(m => [...m, {...replyObj, text: "", image: {imageUrl: data.data.fileUrl, imageName: data.data.fileName},voice: "",video: {videoUrl: "", videoName: ""},file: {fileUrl: "", fileName: ""}, isSystemMessage: false, username: userName, isSentByMe: true, createdAt: new Date().toISOString()}])
 		}
 	}
@@ -228,7 +228,7 @@ export default function Chat() {
 			const audioURL = URL.createObjectURL(audioBlob);
 			const audioFile = new File([audioBlob], 'voice.mp3', { type: 'audio/mp3' });
 		
-			socket.emit('send-voice', { username: userName, chatname, audioBlob, replyObj, allUsers: chatDetails.memberUsernames,});
+			socket.emit('send-voice', { username: userName, chatname, audioBlob, replyObj, allUsers: chatDetails.memberUsernames, profilePicture: chatDetails.profilePicture});
 			setMessages((m) => [...m, {...replyObj, text: '', image: {imageUrl: "", imageName: ""},voice: audioURL,video: {videoUrl: "", videoName: ""},file: {fileUrl: "", fileName: ""}, isSystemMessage: false, username: userName, isSentByMe: true, createdAt: new Date().toISOString()}]);
 
 			await sendVoice(audioFile, messageId);
@@ -336,7 +336,7 @@ export default function Chat() {
 
 		if(data.success){
 			setMessages((m) => [...m,{...replyObj, text: '', image: {imageUrl: "", imageName: ""},voice: "",video: {videoUrl: "", videoName: ""}, file: {fileUrl: data.data.fileUrl, fileName: data.data.fileName}, isSystemMessage: false, username: userName, isSentByMe: true, createdAt: new Date().toISOString()}]);
-			socket.emit("send-file", {username: userName, chatname, fileUrl: data.data.fileUrl, fileName: data.data.fileName, replyObj, allUsers: chatDetails.memberUsernames});
+			socket.emit("send-file", {username: userName, chatname, fileUrl: data.data.fileUrl, fileName: data.data.fileName, replyObj, allUsers: chatDetails.memberUsernames, profilePicture: chatDetails.profilePicture});
 		}
 	}
 	
@@ -366,7 +366,7 @@ export default function Chat() {
 
 		if(data.success){
 			setMessages((m) => [...m,{...replyObj, text: '', image: {imageUrl: "", imageName: ""},voice: "",video: {videoUrl: data.data.fileUrl, videoName: data.data.fileName},file: {fileUrl: "", fileName: ""}, isSystemMessage: false, username: userName, isSentByMe: true, createdAt: new Date().toISOString()}]);
-			socket.emit("send-video", {username: userName, chatname, videoUrl: data.data.fileUrl, videoName: data.data.fileName, replyObj, allUsers: chatDetails.memberUsernames});
+			socket.emit("send-video", {username: userName, chatname, videoUrl: data.data.fileUrl, videoName: data.data.fileName, replyObj, allUsers: chatDetails.memberUsernames, profilePicture: chatDetails.profilePicture});
 			setReply({replyId: "", replyUsername: "", replyText: "", replyImage: "", replyVideo: "", replyAudio: "", replyFile: {fileUrl: "", fileName: ""}});
 		}
 	}
