@@ -16,7 +16,6 @@ import FileSend from '@/app/components/FileSend';
 import FileMessage from '@/app/components/FileMessage';
 
 let typingTimeout;
-let recordingTimeout;
 
 export default function Chat() {
     let { chatname } = useParams();
@@ -607,7 +606,18 @@ export default function Chat() {
 	  
 		return parts;
 	}
-	  
+
+	const handleBack = () => {
+		if (typeof window !== 'undefined' && window.outerWidth >= 1024) {
+			if (window.parent !== window) {
+				const iframe = window.parent.document.getElementById('chat-frame');
+				if (iframe) {
+					iframe.src = '/defaultPage';
+				}
+			}
+    	}
+    	router.push('/');
+  	};  
 
     if(!chatDetails.isAuthorized){
         return(
@@ -625,9 +635,9 @@ export default function Chat() {
 		<>
 		<div className='h-screen flex flex-col overflow-hidden'>
 		<div className='w-full flex items-center bg-[#1F1F1F] sm:gap-4 gap-2 p-2 sticky top-0 z-10'>
-			<Link href={'/'}>
-				<FaArrowLeft className='sm:ml-4' />
-			</Link>
+			<div className="cursor-pointer" onClick={handleBack}>
+				<FaArrowLeft className="sm:ml-4" />
+			</div>
 			<Link className='flex items-center gap-4 w-[80%]' href={`/chat/${encodeURIComponent(chatDetails.chatname)}/details`}>
 				<img src={chatDetails.profilePicture} alt="Chat Profile" className='w-16 h-16 rounded-full border-2 border-black' />
 				<div>
@@ -754,7 +764,7 @@ export default function Chat() {
 					{isRecording && <div className='rounded-md bg-[#272626] text-slate-400 text-base pl-2 pr-7 w-full h-full py-2 outline-none absolute top-0 flex justify-between items-center'><p>{formatTime(holdTime)}</p><p>&lt; Slide to cancel</p></div>}
 					{!msg && (
                         <>
-                            {window.innerWidth < 600 ? (
+                            {window.outerWidth < 600 ? (
                                 <div onTouchMove={handleTouchMove}>
                                     <MdKeyboardVoice className={`${isRecording ? 'text-white w-24 h-24 bg-[#312F2F] p-6 rounded-full right-[-80px] -top-7' : 'text-[#7C01F6] w-8 h-8 right-[-45px] top-1'} absolute transition-all cursor-pointer`} style={{transform: `translateX(-${slidePosition}px)`,opacity: isCancelled ? 0.5 : 1}} onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd} />
                                 </div>
