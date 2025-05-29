@@ -67,7 +67,7 @@ export default function ChatPage() {
     return (
         <>
         <div className='flex flex-col lg:flex-row h-screen w-full'>
-            <div className='px-4 lg:w-[30%] w-full lg:h-screen h-[90vh] overflow-y-auto relative'>
+            <div className='px-4 lg:w-[30%] w-full h-screen overflow-y-auto relative'>
                 <div className='flex justify-between items-center mt-5'>
                     <h1 className='text-3xl font-semibold text-[#504F50]'>Convora</h1>
                     <IoChatbubbleEllipsesOutline className='text-[#504F50] h-8 w-8' />
