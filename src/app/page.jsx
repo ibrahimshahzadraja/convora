@@ -10,6 +10,13 @@ export default function ChatPage() {
     const [chatname, setChatname] = useState("");
     const [rooms, setRooms] = useState([]);
     const [filteredRooms, setFilteredRooms] = useState([]);
+    const[isBigDevice, setIsBigDevice] = useState(false);
+
+    useEffect(() => {
+        if (typeof window !== 'undefined' && window.outerWidth >= 1024){
+            setIsBigDevice(true);
+        }
+    }, []);
 
     async function getRooms() {
         const res = await fetch("/api/chat/getAll", {
@@ -66,21 +73,22 @@ export default function ChatPage() {
 
     return (
         <>
-        <div className='flex flex-col lg:flex-row h-screen w-full'>
-            <div className='px-4 lg:w-[30%] w-full h-screen overflow-y-auto relative'>
-                <div className='flex justify-between items-center mt-5'>
+        <Options page={"home"} />
+        <div className={`flex flex-col lg:flex-row w-full lg:pl-10`}>
+            <div className='px-4 lg:w-[30%] w-full lg:h-screen h-[90vh] overflow-y-auto relative flex flex-col items-center'>
+                <div className='flex justify-between items-center mt-5 w-full'>
                     <h1 className='text-3xl font-semibold text-[#504F50]'>Convora</h1>
                     <IoChatbubbleEllipsesOutline className='text-[#504F50] h-8 w-8' />
                 </div>
-                <div className='relative mt-6'>
+                <div className='relative mt-6 w-full'>
                     <input type="text" placeholder='Join a Convo...' value={chatname} onChange={handleSearchInput} className='bg-[#1F1F1F] rounded-2xl px-2 py-2 w-full text-[#919191] placeholder:text-[#504F50] font-semibold' />
                     <Link href={chatname === "" ? "" : `/join/${encodeURIComponent(chatname)}`}>
                         <BsSearch className='text-[#504F50] h-6 w-6 absolute right-0 top-2 mx-4 cursor-pointer' />
                     </Link>
                 </div>
-                <div className='my-4 flex flex-col items-center gap-4 overflow-y-auto max-h-[63vh]'>
+                <div className="my-4 flex flex-col items-center gap-4 overflow-y-auto w-full max-lg:max-h-[63vh]">
                     {filteredRooms.map((r, index) => {
-                        if (typeof window !== 'undefined' && window.outerWidth >= 1024) {
+                        if (isBigDevice) {
                             return (
                                 <div className='w-full cursor-pointer' key={index} onClick={() => {document.getElementById('chat-frame').src = `/chat/${encodeURIComponent(r.chatname)}`;}}>
                                     <Chat r={r} />
@@ -95,11 +103,8 @@ export default function ChatPage() {
                         }
                     })}
                 </div>
-                <div className='w-[85%] absolute bottom-3 mx-auto'>
-                    <Options page={"home"} />
-                </div>
             </div>
-            <iframe src="/defaultPage" frameBorder="0" className='lg:w-[70%] w-0' id='chat-frame'></iframe>
+            {isBigDevice && <iframe src="/defaultPage" frameBorder="0" className='lg:w-[70%] w-0' id='chat-frame'></iframe>}
         </div>
         </>
     );
