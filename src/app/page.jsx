@@ -74,7 +74,7 @@ export default function ChatPage() {
     return (
         <>
         <Options page={"home"} />
-        <div className={`flex flex-col lg:flex-row w-full lg:pl-10`}>
+        <div className="flex flex-col lg:flex-row w-full lg:pl-10">
             <div className='px-4 lg:w-[30%] w-full lg:h-screen h-[90vh] overflow-y-auto relative flex flex-col items-center'>
                 <div className='flex justify-between items-center mt-5 w-full'>
                     <h1 className='text-3xl font-semibold text-[#504F50]'>Convora</h1>
