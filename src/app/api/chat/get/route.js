@@ -59,43 +59,56 @@ export async function POST(req) {
         {
             $addFields: {
                 fullData: {
-                    isAuthorized: true,
-                    chatname: "$chatname",
-                    profilePicture: "$profilePicture",
-                    backgroundImage: "$backgroundImage",
-                    memberDetails: {
-                        $concatArrays: [
-                            [{
-                                username: { $arrayElemAt: ["$ownerDetails.username", 0] },
-                                profilePicture: { $arrayElemAt: ["$ownerDetails.profilePicture", 0] },
-                                isOwner: true,
-                                isAdmin: true,
-                                isBanned: false
-                            }],
-                            {
-                                $map: {
-                                    input: "$membersArray",
-                                    as: "member",
-                                    in: {
-                                        username: "$$member.username",
-                                        profilePicture: "$$member.profilePicture",
-                                        isOwner: false,
-                                        isAdmin: { $in: ["$$member._id", "$admins"] },
-                                        isBanned: { $in: ["$$member._id", "$banned"] }
+                    $cond: {
+                        if: { $eq: ["$chatname", "Convora AI"] },
+                        then: {
+                            isAuthorized: true,
+                            chatname: "$chatname",
+                            profilePicture: "$profilePicture",
+                            backgroundImage: "$backgroundImage",
+                            isOwner: "$isOwner",
+                            isAdmin: "$isAdmin"
+                        },
+                        else: {
+                            isAuthorized: true,
+                            chatname: "$chatname",
+                            profilePicture: "$profilePicture",
+                            backgroundImage: "$backgroundImage",
+                            memberDetails: {
+                                $concatArrays: [
+                                    [{
+                                        username: { $arrayElemAt: ["$ownerDetails.username", 0] },
+                                        profilePicture: { $arrayElemAt: ["$ownerDetails.profilePicture", 0] },
+                                        isOwner: true,
+                                        isAdmin: true,
+                                        isBanned: false
+                                    }],
+                                    {
+                                        $map: {
+                                            input: "$membersArray",
+                                            as: "member",
+                                            in: {
+                                                username: "$$member.username",
+                                                profilePicture: "$$member.profilePicture",
+                                                isOwner: false,
+                                                isAdmin: { $in: ["$$member._id", "$admins"] },
+                                                isBanned: { $in: ["$$member._id", "$banned"] }
+                                            }
+                                        }
                                     }
-                                }
-                            }
-                        ]
-                    },
-                    memberUsernames: {
-                        $concatArrays: [
-                            [{ $arrayElemAt: ["$ownerDetails.username", 0] }],
-                            "$membersArray.username"
-                        ]
-                    },
-                    bannedUsernames: "$bannedDetails.username",
-                    isOwner: "$isOwner",
-                    isAdmin: "$isAdmin",
+                                ]
+                            },
+                            memberUsernames: {
+                                $concatArrays: [
+                                    [{ $arrayElemAt: ["$ownerDetails.username", 0] }],
+                                    "$membersArray.username"
+                                ]
+                            },
+                            bannedUsernames: "$bannedDetails.username",
+                            isOwner: "$isOwner",
+                            isAdmin: "$isAdmin"
+                        }
+                    }
                 },
                 limitedData: {
                     isAuthorized: false,

@@ -106,8 +106,8 @@ export default function Chat() {
 
 		setMsg("");
 		setReply({replyId: "", replyUsername: "", replyText: "", replyImage: "", replyVideo: "", replyAudio: "", replyFile: {fileUrl: "", fileName: ""}});
-        
-        const res = await fetch("/api/message/send", {
+
+		const res = await fetch("/api/message/send", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -121,6 +121,33 @@ export default function Chat() {
             })
         });
         const data = await res.json();
+        
+		if(chatDetails.chatname === "Convora AI"){
+			const res = await fetch("/api/message/sendtoai", {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json"
+				},
+				body: JSON.stringify({text: msg})
+			});
+			const data = await res.json();
+			setMessages(m => [...m, {...replyObj, text: data.message, image: {imageUrl: "", imageName: ""},voice: "",video: {videoUrl: "", videoName: ""},file: {fileUrl: "", fileName: ""}, isSystemMessage: false, username: "Convora AI", isSentByMe: false, createdAt: new Date().toISOString()}])
+
+			const messageId = uuidv4();
+			const res2 = await fetch("/api/message/send", {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json"
+				},
+				body: JSON.stringify({
+					text: data.message,
+					chatname,
+					replyId: null,
+					replyUsername: "Convora AI",
+					id: messageId,
+				})
+        	});
+		}
     }
 
 	async function sendImage(e) {
@@ -577,7 +604,10 @@ export default function Chat() {
     );
 
 	function highlightUsernames(text) {
-		const validUsernames = chatDetails.memberUsernames.filter(username => username !== userName);
+		if(!chatDetails.memberUsernames){
+			return text;
+		}
+		const validUsernames = chatDetails.memberUsernames?.filter(username => username !== userName);
 	  
 		if (validUsernames.length === 0) return text;
 	  

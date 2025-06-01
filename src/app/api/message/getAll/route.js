@@ -34,7 +34,7 @@ export async function POST(req) {
         return new ApiResponse("No chat found", null, false, 400);
     }
 
-    const messages = await Message.aggregate([
+    let messages = await Message.aggregate([
       {
         $addFields: {
           isSentByMe: {
@@ -161,12 +161,24 @@ export async function POST(req) {
         }
       }
     ]);    
-      
-      
   
   if (!messages) {
       return new ApiResponse("No messages found", null, false, 400);
   }
+
+  if (chatname === "Convora AI") {
+    messages = messages.map(msg => {
+      if (msg.replyUsername === "Convora AI") {
+        return {
+          ...msg,
+          username: "Convora AI",
+          isSentByMe: false
+        };
+      }
+      return msg;
+    });
+  }
+
   
   const response = new ApiResponse("Messages found successfully", messages, true, 200);  
   if(authData.tokenChanged){

@@ -47,6 +47,7 @@ export async function POST(req) {
         message = new Message({
             id,
             text,
+            replyUsername,
             sendTo: chat._id,
             sendBy: new mongoose.Types.ObjectId(userId)
         });

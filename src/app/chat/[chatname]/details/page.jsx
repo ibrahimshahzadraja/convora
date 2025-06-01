@@ -289,11 +289,13 @@ export default function Details() {
             </div>
             <div className='my-3'>
                 <h2 className='text-xl font-semibold text-center my-1'>{chatname}</h2>
-                <p className='text-center font-light text-sm text-[#00FF85]'>You, {chatDetails.memberUsernames?.filter(uname => uname !== userName).join(", ").length > 20 ? chatDetails.memberUsernames?.filter(uname => uname !== userName).join(", ").split(0, 20) + "..." : chatDetails.memberUsernames?.filter(uname => uname !== userName).join(", ")}</p>
+                {chatDetails?.chatname !== "Convora AI" && <p className='text-center font-light text-sm text-[#00FF85]'>You, {chatDetails.memberUsernames?.filter(uname => uname !== userName).join(", ").length > 20 ? chatDetails.memberUsernames?.filter(uname => uname !== userName).join(", ").split(0, 20) + "..." : chatDetails.memberUsernames?.filter(uname => uname !== userName).join(", ")}</p>}
+                {chatDetails?.chatname === "Convora AI" && <p className='text-center font-light text-sm text-[#00FF85]'>What can I help with?</p>}
             </div>
         </div>
     </div>
-    <div className='px-6 h-[60vh]'>
+    {chatDetails?.chatname === "Convora AI" && <p className='sm:text-2xl text-lg font-thin text-center py-5'>Chat with Convora AI</p>}
+    {chatDetails?.chatname !== "Convora AI" && <div className='px-6 h-[60vh]'>
         <div className='flex justify-between items-center my-5 relative'>
             <p className='sm:text-2xl text-lg font-thin'>Members ({chatDetails.memberDetails?.length})</p>
             <div className="relative">
@@ -305,7 +307,7 @@ export default function Details() {
         </div>
         <div className='h-[80%] overflow-y-auto'>
             {chatDetails.memberDetails
-                ?.filter(member => member.username.toLowerCase().includes(searchQuery.toLowerCase()))
+                ?.filter(member => member.username?.toLowerCase().includes(searchQuery.toLowerCase()))
                 ?.map((member, index) => (
                     <div key={index}>
                         <div className='flex items-center gap-5 my-2 relative'>
@@ -346,7 +348,7 @@ export default function Details() {
                 <p>Delete Convo</p>
             </div> }
         </div>
-    </div>
+    </div>}
     </>
   )
 }
