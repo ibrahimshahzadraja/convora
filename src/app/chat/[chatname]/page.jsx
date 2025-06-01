@@ -672,7 +672,8 @@ export default function Chat() {
 				<img src={chatDetails.profilePicture} alt="Chat Profile" className='w-16 h-16 rounded-full border-2 border-black' />
 				<div>
 					<h1 className='font-semibold text-xl'>{chatDetails.chatname}</h1>
-					<p className='text-[#00FF85] sm:text-base text-xs whitespace-nowrap overflow-hidden text-ellipsis w-[50vw]'>You, {chatDetails.memberUsernames?.filter(uname => uname !== userName).join(", ")}</p>
+					{chatDetails.chatname !== "Convora AI" && <p className='text-[#00FF85] sm:text-base text-xs whitespace-nowrap overflow-hidden text-ellipsis w-[50vw]'>You, {chatDetails.memberUsernames?.filter(uname => uname !== userName).join(", ")}</p>}
+					{chatDetails.chatname === "Convora AI" && <p className='text-[#00FF85] sm:text-base text-xs whitespace-nowrap overflow-hidden text-ellipsis w-[50vw]'>Chat with Convora AI</p>}
 				</div>
 			</Link>
 		</div>

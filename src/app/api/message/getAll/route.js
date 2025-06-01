@@ -167,17 +167,20 @@ export async function POST(req) {
   }
 
   if (chatname === "Convora AI") {
-    messages = messages.map(msg => {
-      if (msg.replyUsername === "Convora AI") {
-        return {
-          ...msg,
-          username: "Convora AI",
-          isSentByMe: false
-        };
-      }
-      return msg;
-    });
+    messages = messages
+      .filter(msg => msg.isSentByMe)
+      .map(msg => {
+        if (msg.replyUsername === "Convora AI") {
+          return {
+            ...msg,
+            username: "Convora AI",
+            isSentByMe: false
+          };
+        }
+        return msg;
+      });
   }
+
 
   
   const response = new ApiResponse("Messages found successfully", messages, true, 200);  
