@@ -433,7 +433,7 @@ export default function Chat() {
 	}, [])
 
     useEffect(() => {
-		if(userName){
+		if(userName && chatname !== "Convora AI"){
 			socket.emit("joinRoom", chatname);
 	
 			socket.on("userJoin", (username, text, profilePicture) => {
