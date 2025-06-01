@@ -4,7 +4,7 @@ import { FaFileAlt } from "react-icons/fa";
 import { IoVideocam } from "react-icons/io5";
 import { AiFillAudio } from "react-icons/ai";
 
-function Chat({r}) {
+function Chat({r, username}) {
 
     function modifyMessageBody(message, isFile){
         if(isFile){
@@ -25,7 +25,7 @@ function Chat({r}) {
         <div className='ml-3'>
             <p className='text-[#C8C8C8] font-medium text-sm'>{r.chatname}</p>
             <div className='flex items-center'>
-                <span className='text-[#4A494C] text-sm font-medium'>{r.sendByUsername}:</span>
+                <span className='text-[#4A494C] text-sm font-medium'>{r.sendByUsername === username ? "You" : r.sendByUsername}{r.sendByUsername ? ":" : ""}</span>
                 <span className='text-white text-sm mx-2'>
                     {modifyMessageBody(r.messageText, false)}
                     {r.image.imageName ? <div className="flex items-center gap-1"><FaImage />{modifyMessageBody(r.image.imageName, true)}</div> : ""}

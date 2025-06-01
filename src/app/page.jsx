@@ -91,7 +91,7 @@ export default function ChatPage() {
                         if (isBigDevice) {
                             return (
                                 <div className='w-full cursor-pointer' key={index} onClick={() => {document.getElementById('chat-frame').src = `/chat/${encodeURIComponent(r.chatname)}`;}}>
-                                    <Chat r={r} />
+                                    <Chat r={r} username={localStorage.getItem("username")} />
                                 </div>
                             );
                         } else {

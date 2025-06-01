@@ -64,6 +64,29 @@ export async function GET(req) {
         }
       },
       {
+        $addFields: {
+          isSentByMe: {
+            $cond: {
+              if: { $eq: [{ $arrayElemAt: ["$messages.sendBy", 0] }, new mongoose.Types.ObjectId(userId)] },
+              then: true,
+              else: false
+            }
+          },
+          isConvoraAIReply: {
+            $cond: {
+              if: {
+                $and: [
+                  { $eq: [{ $arrayElemAt: ["$messages.sendBy", 0] }, new mongoose.Types.ObjectId(userId)] },
+                  { $eq: [{ $arrayElemAt: ["$messages.replyUsername", 0] }, "Convora AI"] }
+                ]
+              },
+              then: true,
+              else: false
+            }
+          }
+        }
+      },
+      {
         $project: {
           chatname: 1,
           profilePicture: 1,
@@ -97,11 +120,24 @@ export async function GET(req) {
               ""
             ]
           },
+          isSentByMe: 1,
           sendByUsername: {
-            $ifNull: [
-              { $arrayElemAt: ["$sendByUser.username", 0] },
-              ""
-            ]
+            $cond: {
+              if: { $eq: ["$chatname", "Convora AI"] },
+              then: {
+                $cond: {
+                  if: "$isConvoraAIReply",
+                  then: "Convora AI",
+                  else: { $arrayElemAt: ["$sendByUser.username", 0] }
+                }
+              },
+              else: {
+                $ifNull: [
+                  { $arrayElemAt: ["$sendByUser.username", 0] },
+                  ""
+                ]
+              }
+            }
           },
           _id: 0
         }

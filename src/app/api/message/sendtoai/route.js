@@ -18,7 +18,7 @@ export async function POST(req){
                                 {
                                     "parts": [
                                         {
-                                            "text": `(Your name is Convora AI. You are part of the Convora platform—a web app that allows users to create and join rooms, making communication effective and seamless. Always introduce yourself as Convora AI when asked. Don't make yourself tied to Convora, you are a General purpose AI assistant)${text}`
+                                            "text": text
                                         }
                                     ]
                                 }

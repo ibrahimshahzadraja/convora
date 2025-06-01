@@ -95,6 +95,7 @@ export default function Chat() {
 	}
 
     async function sendMessage() {
+		setMsg(msg.trim());
 		if(!msg) return;
 
 		const messageId = uuidv4();
@@ -433,7 +434,7 @@ export default function Chat() {
 	}, [])
 
     useEffect(() => {
-		if(userName && chatname !== "Convora AI"){
+		if(userName && chatDetails.chatname !== "Convora AI"){
 			socket.emit("joinRoom", chatname);
 	
 			socket.on("userJoin", (username, text, profilePicture) => {
@@ -548,7 +549,7 @@ export default function Chat() {
         return () => {
             socket.off("message");
         };
-    }, [userName]);
+    }, [userName, chatDetails]);
 
 	useEffect(() => {
 		if (scrollRef.current) {
@@ -556,15 +557,37 @@ export default function Chat() {
 		  }
 	});
 
-	const handleTyping = () => {
-		socket.emit('user-typing', chatname);
-	
+	const handleTyping = async (e) => {
+		if (e.key === "Enter") {
+			if (e.ctrlKey) {
+				e.preventDefault();
+				const cursorPos = e.target.selectionStart;
+				const newMsg = msg.slice(0, cursorPos) + "\n" + msg.slice(cursorPos);
+
+				handleInputChange({
+					target: {
+						value: newMsg,
+						selectionStart: cursorPos + 1,
+					},
+				});
+				return;
+			}
+
+			if (msg.trim() !== "") {
+				e.preventDefault();
+				await sendMessage();
+				return;
+			}
+		}
+
+		socket.emit("user-typing", chatname);
+
 		clearTimeout(typingTimeout);
-	
 		typingTimeout = setTimeout(() => {
-		  socket.emit('user-stopped-typing', chatname);
+			socket.emit("user-stopped-typing", chatname);
 		}, 1000);
 	};
+
 	
 	const downloadFile = async (fileUrl, fileName) => {
 		const response = await fetch(fileUrl);
@@ -685,28 +708,28 @@ export default function Chat() {
 								<img src={message.image.imageUrl} alt={message.image.imageName} className="w-[350px] h-[200px] m-2" />
 							</div>}
 					{message.text && !message.isSystemMessage && !message.isReply && <div>
-										<ReplyIcon className='text-white absolute top-0 right-0 w-4 cursor-pointer' onClick={() => setReply(p => ({...p, replyId: message.id, replyUsername: message.username, replyText: message.text}))}></ReplyIcon>
+										{chatDetails.chatname !== "Convora AI" && <ReplyIcon className='text-white absolute top-0 right-0 w-4 cursor-pointer' onClick={() => setReply(p => ({...p, replyId: message.id, replyUsername: message.username, replyText: message.text}))}></ReplyIcon>}
 										<div className='text-xs absolute top-0 left-0 m-1'>~{message.username}</div>
-										<div className='sm:my-4 my-3 sm:text-lg text-base font-sans sm:font-medium break-words'>{highlightUsernames(message.text)}</div>
+										<div className='sm:my-4 my-3 text-base font-sans break-words whitespace-pre-line'>{highlightUsernames(message.text)}</div>
 										<div className='text-xs absolute bottom-0 right-0 m-1'>{new Date(message.createdAt).toLocaleTimeString('en-US', {hour: 'numeric',minute: 'numeric',hour12: true})}</div>
 									</div>}
 					{message.isReply && message.text && <div>
 										<ReplyIcon className='text-white absolute top-0 right-0 w-4 cursor-pointer' onClick={() => setReply(p => ({...p, replyId: message.id, replyUsername: message.username, replyText: message.text}))}></ReplyIcon>
 										<div className='text-xs absolute top-0 left-0 m-1'>~{message.username}</div>
-										<div className={`${message.isSentByMe ? "bg-[#171616]" : "bg-[#333232]"} sm:mt-5 mt-4 px-2 py-5 rounded-md sm:text-lg text-base font-sans sm:font-medium break-words relative`}>
+										<div className={`${message.isSentByMe ? "bg-[#171616]" : "bg-[#333232]"} sm:mt-5 mt-4 px-2 py-5 rounded-md text-base font-sans whitespace-pre-line break-words relative`}>
 											<div className='absolute top-0 left-0 text-[10px] px-1'>{message.replyUsername}</div>
 											{message.replyText && <div>{highlightUsernames(message.replyText)}</div>}
 											{message.replyImage && <img src={message.replyImage} alt='Image' className='w-30 h-20 m-1' /> }
 											{message.replyVideo && <video className="w-30 h-20 m-1 pointer-events-none" src={message.replyVideo} preload="metadata" muted></video>}
 											{message.replyFile.fileUrl && <FileMessage downloadFile={downloadFile} message={message} isReply={true} />}
 										</div>
-										<div className='sm:text-lg mb-3 text-base font-sans sm:font-medium break-words'>{highlightUsernames(message.text)}</div>
+										<div className='mb-3 text-base font-sans break-words whitespace-pre-line'>{highlightUsernames(message.text)}</div>
 										<div className='text-xs absolute bottom-0 right-0 m-1'>{new Date(message.createdAt).toLocaleTimeString('en-US', {hour: 'numeric',minute: 'numeric',hour12: true})}</div>
 									</div> }
 					{message.isReply && message.image.imageUrl && <div>
 										<ReplyIcon className='text-white absolute top-0 right-0 w-4 cursor-pointer' onClick={() => setReply(p => ({...p, replyId: message.id, replyUsername: message.username, replyImage: message.image.imageUrl}))}></ReplyIcon>
 										<div className='text-xs absolute top-0 left-0 m-1'>~{message.username}</div>
-										<div className={`${message.isSentByMe ? "bg-[#171616]" : "bg-[#333232]"} sm:mt-5 mt-4 px-2 py-5 rounded-md sm:text-lg text-base font-sans sm:font-medium break-words relative`}>
+										<div className={`${message.isSentByMe ? "bg-[#171616]" : "bg-[#333232]"} sm:mt-5 mt-4 px-2 py-5 rounded-md text-base font-sans break-words whitespace-pre-line relative`}>
 											<div className='absolute top-0 left-0 text-[10px] px-1'>{message.replyUsername}</div>
 											{message.replyText && <div>{highlightUsernames(message.replyText)}</div>}
 											{message.replyImage && <img src={message.replyImage} alt='Image' className='w-30 h-20 m-1' /> }
@@ -727,7 +750,7 @@ export default function Chat() {
 					{message.isReply && message.file.fileUrl && <div>
 										<ReplyIcon className='text-white absolute top-0 right-0 w-4 cursor-pointer' onClick={() => setReply(p => ({...p, replyId: message.id, replyUsername: message.username, replyVideo: message.video.videoUrl}))}></ReplyIcon>
 										<div className='text-xs absolute top-0 left-0 m-1'>~{message.username}</div>
-										<div className={`${message.isSentByMe ? "bg-[#171616]" : "bg-[#333232]"} sm:mt-5 mt-4 px-2 py-5 rounded-md sm:text-lg text-base font-sans sm:font-medium break-words relative`}>
+										<div className={`${message.isSentByMe ? "bg-[#171616]" : "bg-[#333232]"} sm:mt-5 mt-4 px-2 py-5 rounded-md text-base font-sans break-words whitespace-pre-line relative`}>
 											<div className='absolute top-0 left-0 text-[10px] px-1'>{message.replyUsername}</div>
 											{message.replyText && <div>{highlightUsernames(message.replyText)}</div>}
 											{message.replyImage && <img src={message.replyImage} alt='Image' className='w-30 h-20 m-1' />}
@@ -744,7 +767,7 @@ export default function Chat() {
 					{message.isReply && message.video.videoUrl && <div>
 										<ReplyIcon className='text-white absolute top-0 right-0 w-4 cursor-pointer' onClick={() => setReply(p => ({...p, replyId: message.id, replyUsername: message.username, replyVideo: message.video.videoUrl}))}></ReplyIcon>
 										<div className='text-xs absolute top-0 left-0 m-1'>~{message.username}</div>
-										<div className={`${message.isSentByMe ? "bg-[#171616]" : "bg-[#333232]"} sm:mt-5 mt-4 px-2 py-5 rounded-md sm:text-lg text-base font-sans sm:font-medium break-words relative`}>
+										<div className={`${message.isSentByMe ? "bg-[#171616]" : "bg-[#333232]"} sm:mt-5 mt-4 px-2 py-5 rounded-md text-base font-sans whitespace-pre-line break-words relative`}>
 											<div className='absolute top-0 left-0 text-[10px] px-1'>{message.replyUsername}</div>
 											{message.replyText && <div>{highlightUsernames(message.replyText)}</div>}
 											{message.replyImage && <img src={message.replyImage} alt='Image' className='w-30 h-20 m-1' />}
@@ -767,7 +790,7 @@ export default function Chat() {
 						<IoIosAttach className='text-[#7C01F6] w-8 h-8 cursor-pointer absolute left-[-45px] top-1' onClick={() => setFileAttachClicked(f => !f)} />
 						<FileSend onImageSelect={sendImage} onVideoSelect={sendVideo} onFileSelect={sendFile} isVisible={fileAttachClicked} />
 					</div>
-					<input type="text" placeholder='Type your message' onKeyDown={handleTyping} value={msg} onChange={handleInputChange} className='rounded-md bg-transparent text-base pl-2 pr-7 w-full py-2 outline-none' />
+					<textarea type="text" placeholder='Type your message' onKeyDown={handleTyping} value={msg} onChange={handleInputChange} className='rounded-md resize-none bg-transparent text-base pl-2 pr-7 w-full py-2 outline-none' />
 					{showMentionMenu && filteredMembers?.length > 0 && (
 						<div className='overflow-y-auto absolute bottom-16 max-h-[276px] bg-[#200F2F] shadow-md shadow-black w-[250px] p-2'>
 							{filteredMembers.map((member, index) => (
