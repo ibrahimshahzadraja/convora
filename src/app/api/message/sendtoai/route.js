@@ -30,7 +30,6 @@ export async function POST(req){
 
         return new ApiResponse(result, result, true, 200);
     } catch (error) {
-        console.log(error);
         return new ApiResponse("Error occured while generating prompt", null, false, 500);
     }
 

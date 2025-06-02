@@ -34,14 +34,27 @@ export async function GET(req) {
       {
         $lookup: {
           from: "messages",
-          let: { chatId: "$_id" },
+          let: {
+            chatId: "$_id",
+            isConvora: { $eq: ["$chatname", "Convora AI"] }
+          },
           pipeline: [
             {
               $match: {
                 $expr: {
                   $and: [
                     { $eq: ["$sendTo", "$$chatId"] },
-                    { $eq: ["$isSystemMessage", false] }
+                    { $eq: ["$isSystemMessage", false] },
+                    {
+                      $or: [
+                        { $eq: ["$$isConvora", false] },
+                        { $and: [
+                            { $eq: ["$$isConvora", true] },
+                            { $eq: ["$sendBy", new mongoose.Types.ObjectId(userId)] }
+                          ]
+                        }
+                      ]
+                    }
                   ]
                 }
               }
@@ -65,24 +78,11 @@ export async function GET(req) {
       },
       {
         $addFields: {
-          isSentByMe: {
-            $cond: {
-              if: { $eq: [{ $arrayElemAt: ["$messages.sendBy", 0] }, new mongoose.Types.ObjectId(userId)] },
-              then: true,
-              else: false
-            }
-          },
-          isConvoraAIReply: {
-            $cond: {
-              if: {
-                $and: [
-                  { $eq: [{ $arrayElemAt: ["$messages.sendBy", 0] }, new mongoose.Types.ObjectId(userId)] },
-                  { $eq: [{ $arrayElemAt: ["$messages.replyUsername", 0] }, "Convora AI"] }
-                ]
-              },
-              then: true,
-              else: false
-            }
+          replyUsername: {
+            $ifNull: [
+              { $arrayElemAt: ["$messages.replyUsername", 0] },
+              ""
+            ]
           }
         }
       },
@@ -120,17 +120,10 @@ export async function GET(req) {
               ""
             ]
           },
-          isSentByMe: 1,
-          sendByUsername: {
+           sendByUsername: {
             $cond: {
-              if: { $eq: ["$chatname", "Convora AI"] },
-              then: {
-                $cond: {
-                  if: "$isConvoraAIReply",
-                  then: "Convora AI",
-                  else: { $arrayElemAt: ["$sendByUser.username", 0] }
-                }
-              },
+              if: { $eq: ["$replyUsername", "Convora AI"] },
+              then: "Convora AI",
               else: {
                 $ifNull: [
                   { $arrayElemAt: ["$sendByUser.username", 0] },

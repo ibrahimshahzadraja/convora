@@ -29,7 +29,7 @@ export default function Chat() {
 	const [chatDetails, setChatDetails] = useState({});
     const [msg, setMsg] = useState("");
 	const [userName, setUserName] = useState("");
-	const [image, setImage] = useState(null);
+	const [isMobile, setIsMobile] = useState(false);
 	const [isRecording, setIsRecording] = useState(false);
 	const [holdTime, setHoldTime] = useState(0);
 	const [intervalId, setIntervalId] = useState(null);
@@ -61,13 +61,13 @@ export default function Chat() {
 			const data = await response.json();
 
 			if(!data.success){
-				router.push("/");
+				handleBack();
 			} else{
 				setMessages(m => [...m, ...data.data]);
 			}
 		} catch (error) {
 			console.log(error);
-			router.push("/");
+			handleBack();
 		}
 	}
 
@@ -83,14 +83,14 @@ export default function Chat() {
 			const data = await response.json();
 
 			if(!data.data.isAuthorized){
-                router.push("/");
+                handleBack();
             }
 			if(data.success){
 				setChatDetails(data.data);
 			}
 		} catch (error) {
 			console.log(error);
-			router.push("/");
+			handleBack();
 		}
 	}
 
@@ -399,6 +399,10 @@ export default function Chat() {
 	}
 
 	useEffect(() => {
+		if (typeof window !== 'undefined') {
+			const isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+			setIsMobile(isMobile);
+		}
 		async function getUser() {
 			try {
 				const response = await fetch("/api/users/getUser",
@@ -418,7 +422,7 @@ export default function Chat() {
 					}
 			}
 			catch (error) {
-				router.push("/");
+				handleBack();
 			}
 		}
 		if(!localStorage.getItem("username") || !localStorage.getItem("email") || !localStorage.getItem("profilePicture")){
@@ -469,7 +473,7 @@ export default function Chat() {
 			});
 			
 			socket.on("roomDeleted", (message) => {
-				router.push("/")
+				handleBack();
 			})
 			
 			socket.on("kicked", (username, userAdmin) => {
@@ -479,7 +483,7 @@ export default function Chat() {
                     memberDetails: prevDetails.memberDetails.filter(member => member.username !== username)
                 }));
 				if(userName == username){
-					router.push("/");
+					handleBack();
 				}
 			})
 			
@@ -494,7 +498,7 @@ export default function Chat() {
 					)
 				}));
 				if(type == "Ban" && userName == username){
-					router.push("/");
+					handleBack();
 				}
 			})
 			
@@ -527,7 +531,16 @@ export default function Chat() {
 				setMessages(m => [...m, {text: message, image: {imageUrl: "", imageName: ""},voice: "",video: {videoUrl: "", videoName: ""},file: {fileUrl: "", fileName: ""}, isSystemMessage: true, username: "", isSentByMe: false, createdAt: new Date().toISOString()}]);
 				if(oldName !== newName){
 					socket.emit("joinRoom", newName);
-					router.push(`/chat/${encodeURIComponent(cname)}`)
+					if (typeof window !== 'undefined' && window.outerWidth >= 1024) {
+						if (window.parent !== window) {
+							const iframe = window.parent.document.getElementById('chat-frame');
+							if (iframe) {
+								iframe.src = `/chat/${encodeURIComponent(newName)}`;
+							}
+						}
+					} else{
+						router.push(`/chat/${encodeURIComponent(newName)}`);
+					}
 				}
 			})
 			socket.on("backgroundImageChanged", (backgroundImage) => {
@@ -559,9 +572,10 @@ export default function Chat() {
 
 	const handleTyping = async (e) => {
 		if (e.key === "Enter") {
-			if (e.ctrlKey) {
+			const cursorPos = e.target.selectionStart;
+
+			if (e.shiftKey || isMobile) {
 				e.preventDefault();
-				const cursorPos = e.target.selectionStart;
 				const newMsg = msg.slice(0, cursorPos) + "\n" + msg.slice(cursorPos);
 
 				handleInputChange({
@@ -587,7 +601,6 @@ export default function Chat() {
 			socket.emit("user-stopped-typing", chatname);
 		}, 1000);
 	};
-
 	
 	const downloadFile = async (fileUrl, fileName) => {
 		const response = await fetch(fileUrl);
