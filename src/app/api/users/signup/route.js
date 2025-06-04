@@ -13,12 +13,14 @@ export async function POST(req) {
     const username = formData.get('username');
     const email = formData.get('email');
     const password = formData.get('password');
+    const confirmPassword = formData.get('confirmPassword');
     const profilePicture = formData.get('profilePicture');
 
     const data = {
         username,
         email,
         password,
+        confirmPassword,
         profilePicture,
     }
 
@@ -26,6 +28,10 @@ export async function POST(req) {
 
     if(!result.success) {
         return new ApiResponse(result.error.errors[0].message, null, false, 400);
+    }
+    
+    if(password != confirmPassword){
+        return new ApiResponse("Passwords don't match", null, false, 400);
     }
 
     const userExists = await User.findOne({username});

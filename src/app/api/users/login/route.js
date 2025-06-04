@@ -19,7 +19,7 @@ export async function POST(req) {
     if(!result.success) {
         return new ApiResponse(result.error.errors[0].message, null, false, 400);
     }
-
+    
     const user = await User.findOne({email});
 
     if(!user){
