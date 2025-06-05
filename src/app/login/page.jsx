@@ -70,12 +70,12 @@ export default function Login(){
                     </div>
                     {errors.password && <div className='text-red-600 mt-1'>{errors.password.message}</div>}
                 </div>
-                <div className="flex justify-between items-center w-full text-[hsl(0,0%,80%)]">
+                <div className="flex justify-between items-center w-full text-[hsl(0,0%,80%)] sm:text-base text-sm">
                   <div className="flex items-center gap-2">
                     <label className="relative inline-flex items-center cursor-pointer">
                       <input type="checkbox" className="sr-only peer" />
-                      <div className="w-11 h-6 bg-gray-300 peer-focus:outline-none peer-focus:ring-2 rounded-full peer transition-all duration-300"></div>
-                      <div className="absolute left-1 top-1 w-4 h-4 bg-[hsl(0,0%,30%)] rounded-full transition-all duration-300 peer-checked:translate-x-5"></div>
+                      <div className="sm:w-11 w-9 sm:h-6 h-4 bg-gray-300 peer-focus:outline-none peer-focus:ring-2 rounded-full peer transition-all duration-300"></div>
+                      <div className="absolute sm:left-1 sm:top-1 sm:w-4 w-3 sm:h-4 h-3 bg-[hsl(0,0%,30%)] rounded-full transition-all duration-300 sm:peer-checked:translate-x-5 peer-checked:translate-x-6"></div>
                     </label>
                     <p>Remember Me</p>
                   </div>

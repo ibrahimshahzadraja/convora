@@ -20,6 +20,7 @@ export async function POST(req) {
     const formData = await req.formData();
     const chatname = formData.get('chatname');
     const password = formData.get('password');
+    const description = formData.get('description');
     const profilePicture = formData.get('profilePicture');
 
     const data = {
@@ -56,6 +57,7 @@ export async function POST(req) {
         owner: userId,
         chatname,
         password,
+        description,
         profilePicture: url,
     });
 

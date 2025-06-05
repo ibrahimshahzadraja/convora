@@ -24,13 +24,28 @@ export async function POST(req) {
 
     if(user.verifyCodeExpiry < Date.now()){
         await user.renewVerifyCode();
-        return new ApiResponse("Verify code expired. New code has been sent to your email.", null, false, 400);
+        const response = new ApiResponse("Verify code expired. New code has been sent to your email.", null, false, 400);
+        response.cookies.set('userId', userId, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        path: '/',
+        sameSite: 'strict',
+        maxAge: 600
+        });
+        return response;
     }
 
     const isVerifyCodeCorrect = await user.isVerifyCodeCorrect(verifyCode);
     if(!isVerifyCodeCorrect){
-        await user.renewVerifyCode();
-        return new ApiResponse("Verify code is incorrect. New code has been sent to your email", null, false, 400);
+        const response = new ApiResponse("Verify code is incorrect. Please try again!", null, false, 400);
+        response.cookies.set('userId', userId, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            path: '/',
+            sameSite: 'strict',
+            maxAge: 600
+        });
+        return response;
     }
     
     user.isVerified = true;

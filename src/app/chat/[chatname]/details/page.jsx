@@ -49,6 +49,7 @@ export default function Details() {
                 router.push("/");
             }
 			if(data.success){
+                console.log(data.data)
 				setChatDetails(data.data);
 			}
 		} catch (error) {
@@ -289,7 +290,7 @@ export default function Details() {
             </div>
             <div className='my-3'>
                 <h2 className='text-xl font-semibold text-center my-1'>{chatname}</h2>
-                {chatDetails?.chatname !== "Convora AI" && <p className='text-center font-light text-sm text-[#00FF85]'>You, {chatDetails.memberUsernames?.filter(uname => uname !== userName).join(", ").length > 20 ? chatDetails.memberUsernames?.filter(uname => uname !== userName).join(", ").split(0, 20) + "..." : chatDetails.memberUsernames?.filter(uname => uname !== userName).join(", ")}</p>}
+                {chatDetails?.chatname !== "Convora AI" && <p className='text-center font-light text-sm text-[#00FF85]'>{chatDetails.description}</p>}
                 {chatDetails?.chatname === "Convora AI" && <p className='text-center font-light text-sm text-[#00FF85]'>What can I help with?</p>}
             </div>
         </div>

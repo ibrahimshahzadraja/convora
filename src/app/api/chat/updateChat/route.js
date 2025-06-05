@@ -22,10 +22,12 @@ export async function POST(req){
     const convoname = formData.get('convoname');
     const password = formData.get('password');
     const profilePicture = formData.get('profilePicture');
+    const description = formData.get('description');
     const chatname = formData.get('chatname');
 
     let isChatnameChanged = false;
     let isProfilePictureChanged = false;
+    let isDescriptionChanged = false;
 
     const user = await User.findOne({_id: new mongoose.Types.ObjectId(userId)});
 
@@ -51,6 +53,11 @@ export async function POST(req){
         isChatnameChanged = true;
     }
 
+    if(description){
+        chat.description = description;
+        isDescriptionChanged = true;
+    }
+
     let url;
     if(profilePicture.size){
         let error = fileSchema(profilePicture, 3, "Image");
@@ -73,7 +80,7 @@ export async function POST(req){
 
     await chat.save();
 
-    const response = new ApiResponse("Chat updated successfully", {chatname: chat.chatname, profilePicture: chat.profilePicture, user: user.username, isProfilePictureChanged, isChatnameChanged}, true, 200);
+    const response = new ApiResponse("Chat updated successfully", {chatname: chat.chatname, profilePicture: chat.profilePicture, user: user.username, isProfilePictureChanged, isChatnameChanged, isDescriptionChanged}, true, 200);
 
     if(authData.tokenChanged){
 		response.cookies.set('accessToken', authData.accessToken, {

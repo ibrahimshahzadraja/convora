@@ -16,6 +16,10 @@ const chatSchema = new mongoose.Schema({
         type: String,
         required: true
     },
+    description: {
+        type: String,
+        default: "Just chatting."
+    },
     members: [{
         type: mongoose.Schema.Types.ObjectId,
         ref: "User",

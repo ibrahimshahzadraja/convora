@@ -72,6 +72,7 @@ export async function POST(req) {
                         else: {
                             isAuthorized: true,
                             chatname: "$chatname",
+                            description: "$description",
                             profilePicture: "$profilePicture",
                             backgroundImage: "$backgroundImage",
                             memberDetails: {

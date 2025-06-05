@@ -69,7 +69,7 @@ export async function POST(req) {
 
     await newUser.save();
 
-    const response = new ApiResponse("User created successfully", null, true, 201);
+    const response = new ApiResponse("Signup successfully", {email: newUser.email}, true, 201);
     response.cookies.set('userId', newUser._id, {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',

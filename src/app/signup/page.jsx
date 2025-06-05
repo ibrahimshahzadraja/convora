@@ -34,6 +34,7 @@ export default function Signup() {
         const data = await response.json();
 
         if (data.success) {
+            localStorage.setItem("codeEmail", data.data.email);
             toast.success(data.message);
             router.push("/verify");
         } else{

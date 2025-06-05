@@ -54,7 +54,7 @@ export default function EditProfile() {
     }
 
     async function updateChat(d){
-      if((d.convoname == "" || d.convoname == chatDetails.chatname) && d.password == "" && d.profilePicture.length == 0){
+      if((d.convoname == "" || d.convoname == chatDetails.chatname) && d.password == "" && d.profilePicture.length == 0 && d.description == ""){
         return;
     }
 
@@ -62,6 +62,7 @@ export default function EditProfile() {
       formData.append("convoname", d.convoname == chatname ? "" : d.convoname);
       formData.append("password", d.password);
       formData.append("chatname", chatname);
+      formData.append("description", d.description);
 
       try {
         const response = await fetch("/api/chat/updateChat",
@@ -78,7 +79,9 @@ export default function EditProfile() {
         }
         if(data.success){
             toast.success(data.message);
-            if(data.data.isChatnameChanged || data.data.isProfilePictureChanged){
+            if(data.data.isDescriptionChanged){
+                await sendSystemMessage(`${data.data.user} updated chat description`, data.data.chatname);
+            } else if(data.data.isChatnameChanged || data.data.isProfilePictureChanged){
                 let message = data.data.isProfilePictureChanged ? `${data.data.user} updated chat profile` : `${data.data.user} changed chat name from ${chatname} to ${data.data.chatname}`;
                 await sendSystemMessage(message, data.data.chatname);
                 socket.emit("chatProfileUpdate", {oldName: chatname, newName: data.data.chatname, profilePicture: data.data.profilePicture, message})
@@ -140,58 +143,23 @@ export default function EditProfile() {
             </div>
             <div className='relative w-full'>
                 <div className="relative">
-                    <input 
-                        type="text" 
-                        id="update-chatname"
-                        placeholder=" "
-                        defaultValue={chatDetails?.chatname || ''}
-                        className='w-full bg-[#030E1E] px-3 pt-5 pb-2 rounded-md border-[1px] border-[#4d4d4d] text-[#A4A4A4] peer placeholder-transparent focus:outline-none'
-                        {...register("convoname", {
-                          validate: (value) => {
-                              if (value && value.length < 6) {
-                                  return "Chatname must be at least 6 characters";
-                              }
-                              return true;
-                          }
-                      })}
-                    />
-                    <label 
-                        htmlFor="update-chatname" 
-                        className='absolute text-base left-3 top-3 text-[#A4A4A4] transition-all duration-200
-                        peer-focus:text-xs peer-focus:top-1.5
-                        peer-[:not(:placeholder-shown)]:text-xs peer-[:not(:placeholder-shown)]:top-1.5'
-                    >
-                        Convo Name
-                    </label>
+                    <input type="text" id="update-chatname" placeholder=" " defaultValue={chatDetails?.chatname || ''} className='w-full bg-[#030E1E] px-3 pt-5 pb-2 rounded-md border-[1px] border-[#4d4d4d] text-[#A4A4A4] peer placeholder-transparent focus:outline-none' {...register("convoname", {minLength: {value: 6, message: "Convo name must be at least 6 characters long."}, maxLength: {value: 20, message: 'Convo name must be at most 20 characters long.'}})}/>
+                    <label htmlFor="update-chatname" className='absolute text-base left-3 top-3 text-[#A4A4A4] transition-all duration-200 peer-focus:text-xs peer-focus:top-1.5 peer-[:not(:placeholder-shown)]:text-xs peer-[:not(:placeholder-shown)]:top-1.5'>Convo Name</label>
                 </div>
                 {errors.convoname && <div className='text-red-600 mt-1'>{errors.convoname.message}</div>}
             </div>
             <div className='relative w-full'>
                 <div className="relative">
-                    <input 
-                        type="password" 
-                        id="update-chat-password"
-                        placeholder=" "
-                        className='w-full bg-[#030E1E] px-3 pt-5 pb-2 rounded-md border-[1px] border-[#4d4d4d] text-[#A4A4A4] peer placeholder-transparent focus:outline-none'
-                        {...register("password", {
-                            validate: (value) => {
-                                if (value && value.length < 8) {
-                                    return "Password must be at least 8 characters";
-                                }
-                                return true;
-                            }
-                        })} 
-                    />
-                    <label 
-                        htmlFor="update-chat-password" 
-                        className='absolute text-base left-3 top-3 text-[#A4A4A4] transition-all duration-200
-                        peer-focus:text-xs peer-focus:top-1.5
-                        peer-[:not(:placeholder-shown)]:text-xs peer-[:not(:placeholder-shown)]:top-1.5'
-                    >
-                        Password
-                    </label>
+                    <input type="password" id="update-chat-password" placeholder=" " className='w-full bg-[#030E1E] px-3 pt-5 pb-2 rounded-md border-[1px] border-[#4d4d4d] text-[#A4A4A4] peer placeholder-transparent focus:outline-none' {...register("password", {minLength: {value: 8, message: "Password must be at least 8 characters long."}, maxLength: {value: 20, message: 'Password must be at most 20 characters long.'}})} />
+                    <label htmlFor="update-chat-password" className='absolute text-base left-3 top-3 text-[#A4A4A4] transition-all duration-200 peer-focus:text-xs peer-focus:top-1.5 peer-[:not(:placeholder-shown)]:text-xs peer-[:not(:placeholder-shown)]:top-1.5'>Password</label>
                 </div>
                 {errors.password && <div className='text-red-600 mt-1'>{errors.password.message}</div>}
+            </div>
+            <div className='relative w-full'>
+                <div className="relative">
+                    <textarea id="update-chat-description" placeholder=" " className='w-full bg-[#030E1E] resize-none px-3 pt-5 pb-2 rounded-md border-[1px] border-[#4d4d4d] text-[#A4A4A4] peer placeholder-transparent focus:outline-none' {...register("description")} />
+                    <label htmlFor="update-chat-description" className='absolute text-base left-3 top-3 text-[#A4A4A4] transition-all duration-200 peer-focus:text-xs peer-focus:top-1.5 peer-[:not(:placeholder-shown)]:text-xs peer-[:not(:placeholder-shown)]:top-1.5'>Enter Description</label>
+                </div>
             </div>
             <button type='submit' disabled={isSubmitting} className="text-white bg-[#438FFF] hover:bg-blue-500 font-semibold focus:ring-4 w-full rounded-lg text-lg focus:ring-blue-300 px-5 py-2.5 text-center">
                 {isSubmitting && <svg aria-hidden="true" role="status" className="inline w-4 h-4 me-3 text-white animate-spin" viewBox="0 0 100 101" fill="none" xmlns="http://www.w3.org/2000/svg">

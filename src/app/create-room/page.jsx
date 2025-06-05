@@ -46,7 +46,7 @@ export default function createRoom(){
     return(
         <>
         <div className='sm:px-8 px-4 flex flex-col items-center'>
-            <div className='flex justify-between items-center mt-5 w-full'>
+            <div className='flex justify-between items-center mt-1 w-full'>
                 <h1 className='text-3xl font-semibold text-[#504F50]'>Convora</h1>
                 <IoChatbubbleEllipsesOutline className='text-[#504F50] h-8 w-8' />
             </div>
@@ -88,6 +88,11 @@ export default function createRoom(){
                     <input type="password" placeholder='●●●●●●●●' className='text-base text-[#A4A4A4] bg-gradient-to-r from-[#3A3A3A] to-[#171616] pl-11 px-3 py-2 rounded-md border-[1px] border-[#4d4d4d]' {...register("password", {required: {value: true, message: "This field is required"}, minLength: {value: 8, message: "Password must be atleast 8 characters"}})} />
                     <RiKey2Line className='w-6 h-6 absolute top-8 text-[#A4A4A4] mx-3' />
                     {errors.password && <div className='text-red-600'>{errors.password.message}</div> }
+                </div>
+                <div className='flex flex-col relative w-full'>
+                    <label htmlFor="convo-password" className='text-[#A4A4A4] ml-2'>Description</label>
+                    <textarea placeholder='Enter description' className='text-base text-[#A4A4A4] resize-none bg-gradient-to-r from-[#3A3A3A] to-[#171616] pl-11 px-3 py-2 rounded-md border-[1px] border-[#4d4d4d]' {...register("description", {maxLength: {value: 200, message: "Description cannot exceed 200 characters"}})} />
+                    <MdDriveFileRenameOutline className='w-6 h-6 absolute top-8 text-[#A4A4A4] mx-3' />
                 </div>
                 <button disabled={isSubmitting} type='submit' className="w-full rounded-lg text-white bg-red-500 hover:bg-red-600 py-2 font-semibold text-lg">
                     {isSubmitting && <svg aria-hidden="true" role="status" className="inline w-4 h-4 me-3 text-white animate-spin" viewBox="0 0 100 101" fill="none" xmlns="http://www.w3.org/2000/svg">
