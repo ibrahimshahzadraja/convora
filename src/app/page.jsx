@@ -5,12 +5,18 @@ import { IoChatbubbleEllipsesOutline } from "react-icons/io5";
 import { BsSearch } from "react-icons/bs";
 import Options from './components/Options';
 import Chat from './components/Chat';
+import DefaultPage from './components/DefaultPage'
+import ChatPage from './components/ChatPage'
+import ChatDetailsPage from './components/ChatDetailsPage'
+import ChatEditPage from './components/ChatEditPage'
 
-export default function ChatPage() {
+export default function Home() {
     const [chatname, setChatname] = useState("");
     const [rooms, setRooms] = useState([]);
     const [filteredRooms, setFilteredRooms] = useState([]);
-    const[isBigDevice, setIsBigDevice] = useState(false);
+    const [isBigDevice, setIsBigDevice] = useState(false);
+    const [display, setDisplay] = useState("DefaultPage");
+    const [currentRoom, setCurrentRoom] = useState('');
 
     useEffect(() => {
         if (typeof window !== 'undefined' && window.outerWidth >= 1024){
@@ -90,7 +96,7 @@ export default function ChatPage() {
                     {filteredRooms.map((r, index) => {
                         if (isBigDevice) {
                             return (
-                                <div className='w-full cursor-pointer' key={index} onClick={() => {document.getElementById('chat-frame').src = `/chat/${encodeURIComponent(r.chatname)}`;}}>
+                                <div className='w-full cursor-pointer' key={index} onClick={() => {setDisplay("Room"), setCurrentRoom(r.chatname)}}>
                                     <Chat r={r} username={localStorage.getItem("username")} />
                                 </div>
                             );
@@ -104,7 +110,12 @@ export default function ChatPage() {
                     })}
                 </div>
             </div>
-            {isBigDevice && <iframe src="/defaultPage" frameBorder="0" className='lg:w-[70%] w-0' id='chat-frame'></iframe>}
+            {isBigDevice && <div className="lg:w-[70%]">
+                {display === "DefaultPage" && <DefaultPage /> }
+                {display == "Room" && <ChatPage chatname={currentRoom} setRooms={setFilteredRooms} isBigDevice={isBigDevice} setDisplay={setDisplay} /> }
+                {display == "Details" && <ChatDetailsPage chatname={currentRoom} setRooms={setFilteredRooms} isBigDevice={isBigDevice} setDisplay={setDisplay} /> }
+                {display == "Edit" && <ChatEditPage chatname={currentRoom} setRooms={setFilteredRooms} isBigDevice={isBigDevice} setDisplay={setDisplay} /> }
+            </div>}
         </div>
         </>
     );
