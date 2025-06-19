@@ -4,6 +4,7 @@ import { FaArrowLeft } from "react-icons/fa6";
 import { useForm } from 'react-hook-form';
 import { useRouter } from "next/navigation";
 import { toast } from 'react-toastify';
+import { socket } from '@/socket';
 
 export default function EditProfile({chatname, setRooms = null, isBigDevice, setDisplay = null}) {
 

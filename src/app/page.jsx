@@ -48,19 +48,14 @@ export default function Home() {
         }
         
         if(data.success){
-            const allRooms = data.data.sort((a, b) => {
-                if (!a.date) return 1;
-                if (!b.date) return -1;
-                return new Date(b.date) - new Date(a.date);
-            });
-            allRooms.forEach(room => {
+            data.data.forEach(room => {
                 if(room.chatname){
                     socket.emit("joinRoom", room.chatname);
                 }
             });
-            setRooms(allRooms);
-            setFilteredRooms(allRooms);
-            localStorage.setItem("rooms", JSON.stringify(allRooms));
+            setRooms(data.data);
+            setFilteredRooms(data.data);
+            localStorage.setItem("rooms", JSON.stringify(data.data));
         }
     }
     
@@ -106,6 +101,7 @@ export default function Home() {
     useEffect(() => {
         if(userName){
             socket.on("message", (username, message, replyObj, chatname) => {
+                console.log(message, chatname)
                 if (chatname && username && message) {
                     setFilteredRooms(prevRooms => {
                         const updatedRooms = prevRooms.map(room => {
@@ -114,6 +110,10 @@ export default function Home() {
                                     ...room,
                                     messageText: message,
                                     sendByUsername: username,
+                                    image: {imageName: ""},
+                                    voice: "",
+                                    file: {fileName: ""},
+                                    video: {videoName: ""},
                                     date: new Date().toISOString(),
                                 };
                             }
@@ -124,6 +124,165 @@ export default function Home() {
                     });
                 }
             })
+
+            socket.on('receiveImage', (username, image, imageName, replyObj, cname) => {
+                if (cname && username && image) {
+                    setFilteredRooms(prevRooms => {
+                        const updatedRooms = prevRooms.map(room => {
+                            if (room.chatname === cname) {
+                                return {
+                                    ...room,
+                                    messageText: "",
+                                    image: {imageName},
+                                    sendByUsername: username,
+                                    voice: "",
+                                    file: {fileName: ""},
+                                    video: {videoName: ""},
+                                    date: new Date().toISOString(),
+                                };
+                            }
+                            return room;
+                        });
+                        localStorage.setItem("rooms", JSON.stringify(updatedRooms));
+                        return updatedRooms;
+                    });
+                }
+            });
+
+            socket.on("roomDeleted", (message, cname) => {
+                setFilteredRooms(prevRooms => {
+                    const updatedRooms = prevRooms.filter(room => room.chatname !== cname);
+                    localStorage.setItem("rooms", JSON.stringify(updatedRooms));
+                    return updatedRooms;
+                });
+                if (isBigDevice && currentRoom === cname) {
+                    setDisplay("DefaultPage");
+                    setCurrentRoom('');
+                }
+            });
+
+            socket.on("kicked", (username, userAdmin, cname) => {
+                if (username === userName) {
+                    if(isBigDevice && currentRoom === cname){
+                        setDisplay("DefaultPage");
+                        setCurrentRoom('');
+                    }
+                    setFilteredRooms(prevRooms => {
+                        const updatedRooms = prevRooms.filter(room => room.chatname !== cname);
+                        localStorage.setItem("rooms", JSON.stringify(updatedRooms));
+                        return updatedRooms;
+                    });
+                }
+            });
+
+            socket.on("banned", (username, type, userAdmin, cname) => {
+                if (username === userName) {
+                    if(isBigDevice && currentRoom === cname){
+                        setDisplay("DefaultPage");
+                        setCurrentRoom('');
+                    }
+                    setFilteredRooms(prevRooms => {
+                        const updatedRooms = prevRooms.filter(room => room.chatname !== cname);
+                        localStorage.setItem("rooms", JSON.stringify(updatedRooms));
+                        return updatedRooms;
+                    });
+                }
+            });
+
+            socket.on("chatProfileUpdate", (oldName, newName, profilePicture, message) => {
+                setFilteredRooms(prevRooms => {
+                    const updatedRooms = prevRooms.map(room => {
+                        if (room.chatname === oldName) {
+                            return {
+                                ...room,
+                                chatname: newName,
+                                profilePicture: profilePicture || room.profilePicture,
+                                messageText: message,
+                            };
+                        }
+                        return room;
+                    });
+                    localStorage.setItem("rooms", JSON.stringify(updatedRooms));
+                    return updatedRooms;
+                });
+
+                if (isBigDevice && currentRoom === oldName) {
+                    setCurrentRoom(newName);
+                }
+            });
+
+            socket.on('receive-voice', (username, audioData, replyObj, cname) => {
+                if (cname && username && audioData) {
+                    setFilteredRooms(prevRooms => {
+                        const updatedRooms = prevRooms.map(room => {
+                            if (room.chatname === cname) {
+                                return {
+                                    ...room,
+                                    messageText: "",
+                                    voice: "voice",
+                                    sendByUsername: username,
+                                    image: {imageName: ""},
+                                    file: {fileName: ""},
+                                    video: {videoName: ""},
+                                    date: new Date().toISOString(),
+                                };
+                            }
+                            return room;
+                        });
+                        localStorage.setItem("rooms", JSON.stringify(updatedRooms));
+                        return updatedRooms;
+                    });
+                }
+            });
+
+            socket.on('receive-file', (username, fileUrl, fileName, replyObj, cname) => {
+                if (cname && username && fileUrl) {
+                    setFilteredRooms(prevRooms => {
+                        const updatedRooms = prevRooms.map(room => {
+                            if (room.chatname === cname) {
+                                return {
+                                    ...room,
+                                    messageText: "",
+                                    file: {fileUrl, fileName},
+                                    sendByUsername: username,
+                                    image: {imageName: ""},
+                                    voice: "",
+                                    video: {videoName: ""},
+                                    date: new Date().toISOString(),
+                                };
+                            }
+                            return room;
+                        });
+                        localStorage.setItem("rooms", JSON.stringify(updatedRooms));
+                        return updatedRooms;
+                    });
+                }
+            });
+
+            socket.on('receive-video', (username, videoUrl, videoName, replyObj, cname) => {
+                if (cname && username && videoUrl) {
+                    setFilteredRooms(prevRooms => {
+                        const updatedRooms = prevRooms.map(room => {
+                            if (room.chatname === cname) {
+                                return {
+                                    ...room,
+                                    messageText: "",
+                                    video: {videoUrl, videoName},
+                                    sendByUsername: username,
+                                    image: {imageName: ""},
+                                    voice: "",
+                                    file: {fileName: ""},
+                                    date: new Date().toISOString(),
+                                };
+                            }
+                            return room;
+                        });
+                        localStorage.setItem("rooms", JSON.stringify(updatedRooms));
+                        return updatedRooms;
+                    });
+                }
+            });
+
         }
     }, [userName, rooms]);
 
@@ -143,7 +302,7 @@ export default function Home() {
                     </Link>
                 </div>
                 <div className="my-4 flex flex-col items-center gap-4 overflow-y-auto w-full max-lg:max-h-[63vh]">
-                    {filteredRooms.map((r, index) => {
+                    {[...filteredRooms].sort((a, b) => new Date(b.date) - new Date(a.date)).map((r, index) => {
                         if (isBigDevice) {
                             return (
                                 <div className='w-full cursor-pointer' key={index} onClick={() => {setDisplay("Room"), setCurrentRoom(r.chatname)}}>
@@ -162,7 +321,7 @@ export default function Home() {
             </div>
             {isBigDevice && <div className="lg:w-[70%]">
                 {display === "DefaultPage" && <DefaultPage /> }
-                {display == "Room" && <ChatPage chatname={currentRoom} setRooms={setFilteredRooms} isBigDevice={isBigDevice} setDisplay={setDisplay} /> }
+                {display == "Room" && <ChatPage chatname={currentRoom} setChat={setCurrentRoom} setRooms={setFilteredRooms} isBigDevice={isBigDevice} setDisplay={setDisplay} /> }
                 {display == "Details" && <ChatDetailsPage chatname={currentRoom} setRooms={setFilteredRooms} isBigDevice={isBigDevice} setDisplay={setDisplay} /> }
                 {display == "Edit" && <ChatEditPage chatname={currentRoom} setRooms={setFilteredRooms} isBigDevice={isBigDevice} setDisplay={setDisplay} /> }
             </div>}

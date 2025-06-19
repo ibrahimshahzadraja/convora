@@ -177,7 +177,8 @@ export default function Details({chatname, setRooms = null, isBigDevice, setDisp
         if(userName){
             socket.emit("joinRoom", chatname);
 
-            socket.on("userJoin", (username, text, profilePicture) => {
+            socket.on("userJoin", (username, text, profilePicture, cname) => {
+                if(cname !== chatname) return;
                 setChatDetails(prevDetails => ({
                     ...prevDetails,
                     memberDetails: [...prevDetails.memberDetails, {
@@ -191,13 +192,15 @@ export default function Details({chatname, setRooms = null, isBigDevice, setDisp
                 }));
             });
 
-            socket.on("kicked", (username) => {
+            socket.on("kicked", (username, userAdmin, cname) => {
+                if(cname !== chatname) return;
                 if(userName == username){
                     handleBack();
                 }
             })
             
-            socket.on("banned", (username, type) => {
+            socket.on("banned", (username, type, userAdmin, cname) => {
+                if(cname !== chatname) return;
                 setChatDetails(prevDetails => ({
                     ...prevDetails,
                     memberDetails: prevDetails.memberDetails.map(member => 
@@ -218,8 +221,8 @@ export default function Details({chatname, setRooms = null, isBigDevice, setDisp
                 }
             })
             
-            socket.on("admin", (username, type) => {
-                console.log(type === "Make" && username === userName)
+            socket.on("admin", (username, type, cname) => {
+                if(cname !== chatname) return;
                 setChatDetails(prevDetails => {
                     const isCurrentUserTargeted = username === userName;
                     
@@ -235,18 +238,20 @@ export default function Details({chatname, setRooms = null, isBigDevice, setDisp
                 });
             });
 
-            socket.on("userLeft", (username) => {
+            socket.on("userLeft", (username, cname) => {
+                if(cname !== chatname) return;
                 setChatDetails(prevDetails => ({
                     ...prevDetails,
                     memberDetails: prevDetails.memberDetails.filter(member => member.username !== username)
                 }));
             });
 
-            socket.on("roomDeleted", (message) => {
+            socket.on("roomDeleted", (message, cname) => {
+                if(cname !== chatname) return;
                 if(isBigDevice && setRooms !== null){
                     setRooms(prevRooms => prevRooms.filter(room => room.chatname !== chatname));
                 }
-                toast.error("The room has been deleted");
+                toast.error(message);
                 handleBack();
             })
         }
