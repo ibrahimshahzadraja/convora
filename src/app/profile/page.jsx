@@ -41,12 +41,10 @@ export default function Profile() {
     }
 
     useEffect(() => {
-        if(!localStorage.getItem("username") || !localStorage.getItem("email") || !localStorage.getItem("profilePicture")){
-            getUser();
-        } else{
+        if(localStorage.getItem("username") && localStorage.getItem("email") && localStorage.getItem("profilePicture")){
             setUserDetails(p => ({...p, username: localStorage.getItem("username"), email: localStorage.getItem("email"), profilePicture: localStorage.getItem("profilePicture")}));
         }
-
+        getUser();
         if(Notification.permission === "granted"){
             setIsNotificationEnabled(true);
         }
@@ -127,7 +125,7 @@ export default function Profile() {
                 </div>
             </div>
         </div>
-        <div className='flex items-center gap-2 absolute right-2 sm:bottom-20 bottom-36 text-xl font-semibold cursor-pointer p-2' onClick={logout}>
+        <div className='flex items-center gap-2 absolute right-2 sm:bottom-20 bottom-36 text-xl font-semibold cursor-pointer p-2 select-none' onClick={logout}>
             <FiLogOut />
             <p>Log out</p>
         </div>

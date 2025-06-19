@@ -14,7 +14,24 @@ export async function POST(req) {
     const userId = req.userId;
     
     if(!authData.isAuthorized || !userId) {
-        return new ApiResponse("Unauthorized", null, false, 401);
+        let response = new ApiResponse("Unauthorized", null, false, 401);
+
+        response.cookies.set('accessToken', '', {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            path: '/',
+            sameSite: 'strict',
+            maxAge: 0,
+        });
+        
+        response.cookies.set('refreshToken', '', {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        path: '/',
+        sameSite: 'lax',
+        maxAge: 0
+        });
+        return response;
     }
     
     const formData = await req.formData();

@@ -16,7 +16,7 @@ import FileMessage from '@/app/components/FileMessage';
 
 let typingTimeout;
 
-export default function Chat({chatname, setRooms, isBigDevice, setDisplay}) {
+export default function Chat({chatname, setRooms = null, isBigDevice, setDisplay = null}) {
     const router = useRouter();
 
     chatname = decodeURIComponent(chatname);
@@ -102,7 +102,9 @@ export default function Chat({chatname, setRooms, isBigDevice, setDisplay}) {
 
         socket.emit("sendMessage", { chatname, profilePicture: chatDetails.profilePicture, allUsers: chatDetails.memberUsernames, username: userName ,message: msg, replyObj });
         setMessages(m => [...m, {...replyObj, text: msg, image: {imageUrl: "", imageName: ""},voice: "",video: {videoUrl: "", videoName: ""},file: {fileUrl: "", fileName: ""}, isSystemMessage: false, username: userName, isSentByMe: true, createdAt: new Date().toISOString()}])
-        setRooms(prevRooms => prevRooms.map(room => room.chatname === chatname ? { ...room, messageText: msg, image: {imageName: ""}, video: {videoName: ""}, voice: "", file: {fileName: ""}, sendByUsername: userName } : room));
+        if(isBigDevice && setRooms !== null){
+            setRooms(prevRooms => prevRooms.map(room => room.chatname === chatname ? { ...room, messageText: msg, image: {imageName: ""}, video: {videoName: ""}, voice: "", file: {fileName: ""}, sendByUsername: userName } : room));
+        }
 
         setMsg("");
         setReply({replyId: "", replyUsername: "", replyText: "", replyImage: "", replyVideo: "", replyAudio: "", replyFile: {fileUrl: "", fileName: ""}});
@@ -177,13 +179,17 @@ export default function Chat({chatname, setRooms, isBigDevice, setDisplay}) {
         if(data.success){
             socket.emit('sendImage', {chatname, username: userName, image: data.data.fileUrl, imageName: data.data.fileName, replyObj, allUsers: chatDetails.memberUsernames, profilePicture: chatDetails.profilePicture});
             setMessages(m => [...m, {...replyObj, text: "", image: {imageUrl: data.data.fileUrl, imageName: data.data.fileName},voice: "",video: {videoUrl: "", videoName: ""},file: {fileUrl: "", fileName: ""}, isSystemMessage: false, username: userName, isSentByMe: true, createdAt: new Date().toISOString()}])
-            setRooms(prevRooms => prevRooms.map(room => room.chatname === chatname ? { ...room, messageText: "", image: {imageName: data.data.fileName}, video: {videoName: ""}, voice: "", file: {fileName: ""}, sendByUsername: userName } : room));
+            if(isBigDevice && setRooms !== null){
+                setRooms(prevRooms => prevRooms.map(room => room.chatname === chatname ? { ...room, messageText: "", image: {imageName: data.data.fileName}, video: {videoName: ""}, voice: "", file: {fileName: ""}, sendByUsername: userName } : room));
+            }
         }
     }
 
     async function sendVoice(audioFile, messageId) {
 
-        setRooms(prevRooms => prevRooms.map(room => room.chatname === chatname ? { ...room, messageText: "", image: {imageName: ""}, video: {videoName: ""}, voice: userName, file: {fileName: ""}, sendByUsername: userName } : room));
+        if(isBigDevice && setRooms !== null){
+            setRooms(prevRooms => prevRooms.map(room => room.chatname === chatname ? { ...room, messageText: "", image: {imageName: ""}, video: {videoName: ""}, voice: userName, file: {fileName: ""}, sendByUsername: userName } : room));
+        }
 
         const formData = new FormData();
         formData.append('file', audioFile);
@@ -353,7 +359,9 @@ export default function Chat({chatname, setRooms, isBigDevice, setDisplay}) {
 
         if(data.success){
             setMessages((m) => [...m,{...replyObj, text: '', image: {imageUrl: "", imageName: ""},voice: "",video: {videoUrl: "", videoName: ""}, file: {fileUrl: data.data.fileUrl, fileName: data.data.fileName}, isSystemMessage: false, username: userName, isSentByMe: true, createdAt: new Date().toISOString()}]);
-            setRooms(prevRooms => prevRooms.map(room => room.chatname === chatname ? { ...room, messageText: "", image: {imageName: ""}, video: {videoName: ""}, voice: "", file: {fileName: data.data.fileName}, sendByUsername: userName } : room));
+            if(isBigDevice && setRooms !== null){
+                setRooms(prevRooms => prevRooms.map(room => room.chatname === chatname ? { ...room, messageText: "", image: {imageName: ""}, video: {videoName: ""}, voice: "", file: {fileName: data.data.fileName}, sendByUsername: userName } : room));
+            }
             socket.emit("send-file", {username: userName, chatname, fileUrl: data.data.fileUrl, fileName: data.data.fileName, replyObj, allUsers: chatDetails.memberUsernames, profilePicture: chatDetails.profilePicture});
         }
     }
@@ -384,7 +392,9 @@ export default function Chat({chatname, setRooms, isBigDevice, setDisplay}) {
 
         if(data.success){
             setMessages((m) => [...m,{...replyObj, text: '', image: {imageUrl: "", imageName: ""},voice: "",video: {videoUrl: data.data.fileUrl, videoName: data.data.fileName},file: {fileUrl: "", fileName: ""}, isSystemMessage: false, username: userName, isSentByMe: true, createdAt: new Date().toISOString()}]);
-            setRooms(prevRooms => prevRooms.map(room => room.chatname === chatname ? { ...room, messageText: "", image: {imageName: ""}, video: {videoName: data.data.fileName}, voice: "", file: {fileName: ""}, sendByUsername: userName } : room));
+            if(isBigDevice && setRooms !== null){
+                setRooms(prevRooms => prevRooms.map(room => room.chatname === chatname ? { ...room, messageText: "", image: {imageName: ""}, video: {videoName: data.data.fileName}, voice: "", file: {fileName: ""}, sendByUsername: userName } : room));
+            }
             socket.emit("send-video", {username: userName, chatname, videoUrl: data.data.fileUrl, videoName: data.data.fileName, replyObj, allUsers: chatDetails.memberUsernames, profilePicture: chatDetails.profilePicture});
             setReply({replyId: "", replyUsername: "", replyText: "", replyImage: "", replyVideo: "", replyAudio: "", replyFile: {fileUrl: "", fileName: ""}});
         }
@@ -456,18 +466,25 @@ export default function Chat({chatname, setRooms, isBigDevice, setDisplay}) {
                 }));
             });
             
-            socket.on("message", (username, message, replyObj) => {
+            socket.on("message", (chatname, username, message, replyObj) => {
                 setMessages(m => [...m, {...replyObj, text: message, image: {imageUrl: "", imageName: ""},voice: "",video: {videoUrl: "", videoName: ""},file: {fileUrl: "", fileName: ""}, username, isSentByMe: false, createdAt: new Date().toISOString()}]);
-                setRooms(prevRooms => prevRooms.map(room => room.chatname === chatname ? { ...room, messageText: message, image: {imageName: ""}, video: {videoName: ""}, voice: "", file: {fileName: ""}, sendByUsername: username } : room));
+                if(isBigDevice && setRooms !== null){
+                    setRooms(prevRooms => prevRooms.map(room => room.chatname === chatname ? { ...room, messageText: message, image: {imageName: ""}, video: {videoName: ""}, voice: "", file: {fileName: ""}, sendByUsername: username } : room));
+                }
             });
             
             socket.on('receiveImage', (username, image, imageName, replyObj) => {
                 setMessages(m => [...m, {...replyObj, text: "", image: {imageUrl: image, imageName},voice: "",video: {videoUrl: "", videoName: ""},file: {fileUrl: "", fileName: ""}, username, isSentByMe: false, createdAt: new Date().toISOString()}]);
-                setRooms(prevRooms => prevRooms.map(room => room.chatname === chatname ? { ...room, messageText: "", image: {imageName}, video: {videoName: ""}, voice: "", file: {fileName: ""}, sendByUsername: username } : room));
+                if(isBigDevice && setRooms !== null){
+                    setRooms(prevRooms => prevRooms.map(room => room.chatname === chatname ? { ...room, messageText: "", image: {imageName}, video: {videoName: ""}, voice: "", file: {fileName: ""}, sendByUsername: username } : room));
+                }
             });
             
             socket.on("roomDeleted", (message) => {
-                setRooms(prevRooms => prevRooms.filter(room => room.chatname !== chatname));
+                if(isBigDevice && setRooms !== null){
+                    setRooms(prevRooms => prevRooms.filter(room => room.chatname !== chatname));
+                }
+                toast.error(message);
                 handleBack();
             })
             
@@ -493,7 +510,9 @@ export default function Chat({chatname, setRooms, isBigDevice, setDisplay}) {
                     )
                 }));
                 if(type == "Ban" && userName == username){
-                    setRooms(prevRooms => prevRooms.filter(room => room.chatname !== chatname));
+                    if(isBigDevice && setRooms !== null){
+                        setRooms(prevRooms => prevRooms.filter(room => room.chatname !== chatname));
+                    }
                     handleBack();
                 }
             })
@@ -525,7 +544,9 @@ export default function Chat({chatname, setRooms, isBigDevice, setDisplay}) {
             socket.on("chatProfileUpdate", (oldName, newName, profilePicture, message) => {
                 setChatDetails(cd => ({...cd, chatname: newName, profilePicture}));
                 setMessages(m => [...m, {text: message, image: {imageUrl: "", imageName: ""},voice: "",video: {videoUrl: "", videoName: ""},file: {fileUrl: "", fileName: ""}, isSystemMessage: true, username: "", isSentByMe: false, createdAt: new Date().toISOString()}]);
-                setRooms(prevRooms => prevRooms.map(room => room.chatname === chatname ? { ...room,  chatname: newName, profilePicture} : room));
+                if(isBigDevice && setRooms !== null){
+                    setRooms(prevRooms => prevRooms.map(room => room.chatname === chatname ? { ...room,  chatname: newName, profilePicture} : room));
+                }
                 if(oldName !== newName){
                     socket.emit("joinRoom", newName);
                     if(!isBigDevice){
@@ -540,15 +561,21 @@ export default function Chat({chatname, setRooms, isBigDevice, setDisplay}) {
                 const audioBlob = new Blob([audioData], { type: 'audio/mp3' });
                 const audioURL = URL.createObjectURL(audioBlob);
                 setMessages((m) => [...m,{...replyObj, text: '',image: {imageUrl: "", imageName: ""},voice: audioURL,video: {videoUrl: "", videoName: ""},file: {fileUrl: "", fileName: ""}, isSystemMessage: false, username, isSentByMe: false, createdAt: new Date().toISOString()}]);
-                setRooms(prevRooms => prevRooms.map(room => room.chatname === chatname ? { ...room, messageText: "", image: {imageName: ""}, video: {videoName: ""}, voice: username, file: {fileName: ""}, sendByUsername: username } : room));
+                if(isBigDevice && setRooms !== null){
+                    setRooms(prevRooms => prevRooms.map(room => room.chatname === chatname ? { ...room, messageText: "", image: {imageName: ""}, video: {videoName: ""}, voice: username, file: {fileName: ""}, sendByUsername: username } : room));
+                }
             });
             socket.on('receive-file', (username, fileUrl, fileName, replyObj) => {
                 setMessages((m) => [...m,{...replyObj, text: '', image: {imageUrl: "", imageName: ""},voice: "",video: {videoUrl: "", videoName: ""},file: {fileUrl, fileName}, isSystemMessage: false, username, isSentByMe: false, createdAt: new Date().toISOString()}]);
-                setRooms(prevRooms => prevRooms.map(room => room.chatname === chatname ? { ...room, messageText: "", image: {imageName: ""}, video: {videoName: ""}, voice: "", file: {fileName}, sendByUsername: username } : room));
+                if(isBigDevice && setRooms !== null){
+                    setRooms(prevRooms => prevRooms.map(room => room.chatname === chatname ? { ...room, messageText: "", image: {imageName: ""}, video: {videoName: ""}, voice: "", file: {fileName}, sendByUsername: username } : room));
+                }
             });
             socket.on('receive-video', (username, videoUrl, videoName, replyObj) => {
                 setMessages((m) => [...m,{...replyObj, text: '', image: {imageUrl: "", imageName: ""},voice: "",video: {videoUrl, videoName},file: {fileUrl: "", fileName: ""}, isSystemMessage: false, username, isSentByMe: false, createdAt: new Date().toISOString()}]);
-                setRooms(prevRooms => prevRooms.map(room => room.chatname === chatname ? { ...room, messageText: "", image: {imageName: ""}, video: {videoName}, voice: "", file: {fileName: ""}, sendByUsername: username } : room));
+                if(isBigDevice && setRooms !== null){
+                    setRooms(prevRooms => prevRooms.map(room => room.chatname === chatname ? { ...room, messageText: "", image: {imageName: ""}, video: {videoName}, voice: "", file: {fileName: ""}, sendByUsername: username } : room));
+                }
             });
         }
 
@@ -667,7 +694,7 @@ export default function Chat({chatname, setRooms, isBigDevice, setDisplay}) {
     }
 
     const handleBack = () => {
-        if(isBigDevice){
+        if(isBigDevice && setDisplay !== null){
             setDisplay("DefaultPage");
         } else{
             router.push("/");
@@ -693,7 +720,7 @@ export default function Chat({chatname, setRooms, isBigDevice, setDisplay}) {
             <div className="cursor-pointer" onClick={handleBack}>
                 <FaArrowLeft className="sm:ml-4" />
             </div>
-            <div className='flex items-center gap-4 w-[80%] cursor-pointer' onClick={() => {if(isBigDevice) setDisplay("Details"); else router.push(`/chat/${encodeURIComponent(chatDetails.chatname)}/details`)}}>
+            <div className='flex items-center gap-4 w-[80%] cursor-pointer' onClick={() => {if(isBigDevice && setDisplay !== null) setDisplay("Details"); else router.push(`/chat/${encodeURIComponent(chatDetails.chatname)}/details`)}}>
                 <img src={chatDetails.profilePicture} alt="Chat Profile" className='w-16 h-16 rounded-full border-2 border-black' />
                 <div>
                     <h1 className='font-semibold text-xl'>{chatDetails.chatname}</h1>

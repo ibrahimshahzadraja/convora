@@ -9,14 +9,19 @@ import DefaultPage from './components/DefaultPage'
 import ChatPage from './components/ChatPage'
 import ChatDetailsPage from './components/ChatDetailsPage'
 import ChatEditPage from './components/ChatEditPage'
+import { socket } from '@/socket';
+import { useRouter } from 'next/navigation';
 
 export default function Home() {
+    const router = useRouter();
+
     const [chatname, setChatname] = useState("");
     const [rooms, setRooms] = useState([]);
     const [filteredRooms, setFilteredRooms] = useState([]);
     const [isBigDevice, setIsBigDevice] = useState(false);
     const [display, setDisplay] = useState("DefaultPage");
     const [currentRoom, setCurrentRoom] = useState('');
+    const [userName, setUserName] = useState("");
 
     useEffect(() => {
         if (typeof window !== 'undefined' && window.outerWidth >= 1024){
@@ -32,10 +37,30 @@ export default function Home() {
             }
         });
         const data = await res.json();
+
+        if(data.status === 401){
+            localStorage.removeItem("username");
+            localStorage.removeItem("email");
+            localStorage.removeItem("profilePicture");
+            localStorage.removeItem("rooms");
+            socket.disconnect();
+            router.push("/login");
+        }
         
         if(data.success){
-            setRooms(data.data);
-            setFilteredRooms(data.data);
+            const allRooms = data.data.sort((a, b) => {
+                if (!a.date) return 1;
+                if (!b.date) return -1;
+                return new Date(b.date) - new Date(a.date);
+            });
+            allRooms.forEach(room => {
+                if(room.chatname){
+                    socket.emit("joinRoom", room.chatname);
+                }
+            });
+            setRooms(allRooms);
+            setFilteredRooms(allRooms);
+            localStorage.setItem("rooms", JSON.stringify(allRooms));
         }
     }
     
@@ -51,6 +76,7 @@ export default function Home() {
                 const data = await response.json();
 
                 if(data.success){
+                    setUserName(data.data.username);
                     localStorage.setItem("username", data.data.username)
                     localStorage.setItem("email", data.data.email)
                     localStorage.setItem("profilePicture", data.data.profilePicture)
@@ -68,14 +94,38 @@ export default function Home() {
 
 
     useEffect(() => {
+        setRooms(JSON.parse(localStorage.getItem("rooms")) || []);
+        setFilteredRooms(JSON.parse(localStorage.getItem("rooms")) || []);
+        if(localStorage.getItem("username")){
+            setUserName(userName);
+        }
+        getUser();
         getRooms();
     }, [])
 
     useEffect(() => {
-        if(!localStorage.getItem("username") || !localStorage.getItem("email") || !localStorage.getItem("profilePicture")){
-            getUser();
+        if(userName){
+            socket.on("message", (username, message, replyObj, chatname) => {
+                if (chatname && username && message) {
+                    setFilteredRooms(prevRooms => {
+                        const updatedRooms = prevRooms.map(room => {
+                            if (room.chatname === chatname) {
+                                return {
+                                    ...room,
+                                    messageText: message,
+                                    sendByUsername: username,
+                                    date: new Date().toISOString(),
+                                };
+                            }
+                            return room;
+                        });
+                        localStorage.setItem("rooms", JSON.stringify(updatedRooms));
+                        return updatedRooms;
+                    });
+                }
+            })
         }
-    }, [])
+    }, [userName, rooms]);
 
     return (
         <>
@@ -97,13 +147,13 @@ export default function Home() {
                         if (isBigDevice) {
                             return (
                                 <div className='w-full cursor-pointer' key={index} onClick={() => {setDisplay("Room"), setCurrentRoom(r.chatname)}}>
-                                    <Chat r={r} username={localStorage.getItem("username")} />
+                                    <Chat r={r} username={userName} />
                                 </div>
                             );
                         } else {
                             return (
                                 <Link href={`/chat/${encodeURIComponent(r.chatname)}`} key={index} className='w-full block'>
-                                    <Chat r={r} />
+                                    <Chat r={r} username={userName} />
                                 </Link>
                             );
                         }

@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import { useRouter } from "next/navigation";
 import { toast } from 'react-toastify';
 
-export default function EditProfile({chatname, setRooms, isBigDevice, setDisplay}) {
+export default function EditProfile({chatname, setRooms = null, isBigDevice, setDisplay = null}) {
 
     const [imageUrl, setImageUrl] = useState();
     const [chatDetails, setChatDetails] = useState({});
@@ -82,7 +82,9 @@ export default function EditProfile({chatname, setRooms, isBigDevice, setDisplay
             } else if(data.data.isChatnameChanged || data.data.isProfilePictureChanged){
                 let message = data.data.isProfilePictureChanged ? `${data.data.user} updated chat profile` : `${data.data.user} changed chat name from ${chatname} to ${data.data.chatname}`;
                 await sendSystemMessage(message, data.data.chatname);
-                setRooms(prevRooms => prevRooms.map(room => room.chatname === chatname ? { ...room,  chatname: data.data.chatname, profilePicture: data.data.profilePicture} : room));
+                if(isBigDevice && setRooms !== null){
+                    setRooms(prevRooms => prevRooms.map(room => room.chatname === chatname ? { ...room,  chatname: data.data.chatname, profilePicture: data.data.profilePicture} : room));
+                }
                 socket.emit("chatProfileUpdate", {oldName: chatname, newName: data.data.chatname, profilePicture: data.data.profilePicture, message})
             }
             setChatDetails(data.data);

@@ -15,7 +15,7 @@ import { toast } from 'react-toastify';
 import { IoClose } from "react-icons/io5";
 import { IoPersonAdd } from "react-icons/io5";
 
-export default function Details({chatname, setRooms, isBigDevice, setDisplay}) {
+export default function Details({chatname, setRooms = null, isBigDevice, setDisplay = null}) {
 
     chatname = decodeURIComponent(chatname);
 
@@ -101,7 +101,9 @@ export default function Details({chatname, setRooms, isBigDevice, setDisplay}) {
           const data = await response.json();
 
           if(data.success){
-            setRooms(prevRooms => prevRooms.filter(room => room.chatname !== chatname));
+            if(isBigDevice && setRooms !== null){
+                setRooms(prevRooms => prevRooms.filter(room => room.chatname !== chatname));
+            }
             toast.success(data.message);
             socket.emit("leaveRoom", {chatname, username: userName});
             await sendSystemMessage(`${userName} left the chat`);
@@ -123,7 +125,9 @@ export default function Details({chatname, setRooms, isBigDevice, setDisplay}) {
             const data = await response.json();
     
             if(data.success){
-                setRooms(prevRooms => prevRooms.filter(room => room.chatname !== chatname));
+                if(isBigDevice && setRooms !== null){
+                    setRooms(prevRooms => prevRooms.filter(room => room.chatname !== chatname));
+                }
                 toast.success(data.message);
                 socket.emit("deleteChat", chatname);
                 handleBack();
@@ -202,9 +206,14 @@ export default function Details({chatname, setRooms, isBigDevice, setDisplay}) {
                             : member
                     )
                 }));
-                setRooms(prevRooms => prevRooms.filter(room => room.chatname !== chatname));
-                if(type == "Ban" && userName == username){
+                if(isBigDevice && setRooms !== null){
                     setRooms(prevRooms => prevRooms.filter(room => room.chatname !== chatname));
+                }
+                if(type == "Ban" && userName == username){
+                    if(isBigDevice && setRooms !== null){
+                        setRooms(prevRooms => prevRooms.filter(room => room.chatname !== chatname));
+                    }
+                    toast.error("You have been banned from this chat");
                     handleBack();
                 }
             })
@@ -234,7 +243,10 @@ export default function Details({chatname, setRooms, isBigDevice, setDisplay}) {
             });
 
             socket.on("roomDeleted", (message) => {
-                setRooms(prevRooms => prevRooms.filter(room => room.chatname !== chatname));
+                if(isBigDevice && setRooms !== null){
+                    setRooms(prevRooms => prevRooms.filter(room => room.chatname !== chatname));
+                }
+                toast.error("The room has been deleted");
                 handleBack();
             })
         }

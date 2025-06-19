@@ -69,8 +69,11 @@ export default function Chat() {
     
     if(data.success){
         socket.emit("userJoined", {chatname, username: userDetails.username, text: `${userDetails.username} joined the chat`, profilePicture: userDetails.profilePicture});
+        const rooms = JSON.parse(localStorage.getItem("rooms")) || [];
+        rooms.push({chatname, profilePicture: data.data.profilePicture, messageText: "You joined the chat"});
+        localStorage.setItem("rooms", JSON.stringify(rooms));
         await sendSystemMessage(`${userDetails.username} joined the chat`);
-      router.push(`/chat/${encodeURIComponent(chatname)}`);
+        router.push(`/chat/${encodeURIComponent(chatname)}`);
     } else{
       toast.error(data.message);
     }

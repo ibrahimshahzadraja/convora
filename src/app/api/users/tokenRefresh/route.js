@@ -17,7 +17,24 @@ export async function GET(req) {
         const user = await User.findById(decodedToken?._id);
         
         if (!user) {
-            return NextResponse.json({ message: "User not found", success: false }, { status: 404 });
+            let response = new ApiResponse("Unauthorized", null, false, 401);
+    
+            response.cookies.set('accessToken', '', {
+                httpOnly: true,
+                secure: process.env.NODE_ENV === 'production',
+                path: '/',
+                sameSite: 'strict',
+                maxAge: 0,
+            });
+            
+            response.cookies.set('refreshToken', '', {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            path: '/',
+            sameSite: 'lax',
+            maxAge: 0
+            });
+            return response;
         }
 
         const { accessToken, refreshToken } = await generateAccessAndRefreshToken(user._id);
@@ -50,6 +67,23 @@ export async function GET(req) {
 
     } catch (error) {
         console.error("Token verification failed", error);
-        return NextResponse.json({ message: "Invalid refresh token", success: false }, { status: 401 });
+        let response = new ApiResponse("Unauthorized", null, false, 401);
+
+        response.cookies.set('accessToken', '', {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            path: '/',
+            sameSite: 'strict',
+            maxAge: 0,
+        });
+        
+        response.cookies.set('refreshToken', '', {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        path: '/',
+        sameSite: 'lax',
+        maxAge: 0
+        });
+        return response;
     }
 }
