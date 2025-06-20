@@ -840,7 +840,7 @@ export default function Chat({chatname, setChat = null, setRooms = null, isBigDe
                         <IoIosAttach className='text-[#7C01F6] w-8 h-8 cursor-pointer absolute left-[-45px] top-1' onClick={() => setFileAttachClicked(f => !f)} />
                         <FileSend onImageSelect={sendImage} onVideoSelect={sendVideo} onFileSelect={sendFile} isVisible={fileAttachClicked} />
                     </div>
-                    <textarea type="text" placeholder='Type your message' onKeyDown={handleTyping} value={msg} onChange={handleInputChange} className='rounded-md resize-none bg-transparent text-base pl-2 pr-7 w-full py-2 outline-none' />
+                    <textarea type="text" rows={1} placeholder='Type your message' onKeyDown={handleTyping} value={msg} onChange={handleInputChange} className='rounded-md resize-none bg-transparent text-base pl-2 pr-7 w-full py-2 outline-none' />
                     {showMentionMenu && filteredMembers?.length > 0 && (
                         <div className='overflow-y-auto absolute bottom-16 max-h-[276px] bg-[#200F2F] shadow-md shadow-black w-[250px] p-2'>
                             {filteredMembers.map((member, index) => (
