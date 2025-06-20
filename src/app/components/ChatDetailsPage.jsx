@@ -294,89 +294,95 @@ export default function Details({chatname, setRooms = null, isBigDevice, setDisp
 
   return (
     <>
-    <div className='min-h-[35vh] bg-[#1F1F1F] relative px-6 py-4 select-none'>
-        <div className='cursor-pointer' onClick={() => {if(isBigDevice) setDisplay("Room"); else router.push(`/chat/${encodeURIComponent(chatname)}`)}}>
-            <FaArrowLeft className='absolute top-4 left-6' />
-        </div>
-        {chatDetails.isOwner && <IoMdMore className='absolute top-4 right-6 h-7 w-7 cursor-pointer' onClick={() => setShowAdminSideMenu(p => !p)} />}
-        {showAdminSideMenu && <AdminSideMenu setChatDetails={setChatDetails} chatname={chatname} /> }
-        {(chatDetails.isAdmin || chatDetails.isOwner) && (
-            showAddUser ? (
-                <div ref={addUserRef} className={`absolute top-[15px] ${!chatDetails.isOwner ? 'right-14' : 'right-6'} flex items-center gap-2`}>
-                    <input type="text" value={addUser} onChange={(e) => setAddUser(e.target.value)} placeholder="Enter username" className="bg-[#272626] rounded-lg px-2 py-1 sm:text-base text-sm outline-none"/>
-                    <IoPersonAdd className='h-5 w-5 cursor-pointer' onClick={adduser}/>
-                </div>
-            ) : (<FiPlus className='absolute top-4 right-14 h-7 w-7 cursor-pointer' onClick={() => setShowAddUser(true)}/>)
-        )}
-        <div className='flex flex-col justify-center items-center sm:my-3 mt-9'>
-            <div className='relative'>
-                <img src={chatDetails.profilePicture || "/images/default-icon.jpeg"} alt="User profile image" className='rounded-full w-24 h-24' />
-                {(chatDetails.isOwner || chatDetails.isAdmin) && <div className='cursor-pointer' onClick={() => {if(isBigDevice) setDisplay("Edit"); else router.push(`/chat/${encodeURIComponent(chatname)}/edit-chat`)}}>
-                    <FaPencil className='bg-[#434343] rounded-full w-9 h-9 p-1 border-4 border-[#202020] absolute bottom-0 right-0' />
-                </div>}
+    <div className='overflow-y-auto select-none max-h-full'>
+        <div className='bg-[#1F1F1F] relative px-6 py-4 h-[25vh]'>
+            <div className='cursor-pointer' onClick={() => {if(isBigDevice) setDisplay("Room"); else router.push(`/chat/${encodeURIComponent(chatname)}`)}}>
+                <FaArrowLeft className='absolute top-4 left-6' />
             </div>
-            <div className='my-3'>
-                <h2 className='text-xl font-semibold text-center my-1'>{chatname}</h2>
-                {chatDetails?.chatname !== "Convora AI" && <p className='text-center font-light text-sm text-[#00FF85]'>{chatDetails.description}</p>}
-                {chatDetails?.chatname === "Convora AI" && <p className='text-center font-light text-sm text-[#00FF85]'>What can I help with?</p>}
+            {chatDetails.isOwner && <IoMdMore className='absolute top-4 right-6 h-7 w-7 cursor-pointer' onClick={() => setShowAdminSideMenu(p => !p)} />}
+            {showAdminSideMenu && <AdminSideMenu setChatDetails={setChatDetails} chatname={chatname} /> }
+            {(chatDetails.isAdmin || chatDetails.isOwner) && (
+                showAddUser ? (
+                    <div ref={addUserRef} className={`absolute top-[15px] ${!chatDetails.isOwner ? 'right-14' : 'right-6'} flex items-center gap-2`}>
+                        <input type="text" value={addUser} onChange={(e) => setAddUser(e.target.value)} placeholder="Enter username" className="bg-[#272626] rounded-lg px-2 py-1 sm:text-base text-sm outline-none"/>
+                        <IoPersonAdd className='h-5 w-5 cursor-pointer' onClick={adduser}/>
+                    </div>
+                ) : (<FiPlus className='absolute top-4 right-14 h-7 w-7 cursor-pointer' onClick={() => setShowAddUser(true)}/>)
+            )}
+            <div className='flex flex-col justify-center items-center sm:my-3 mt-9 absolute top-0 left-1/2 -translate-x-1/2'>
+                <div className='relative'>
+                    <img src={chatDetails.profilePicture || "/images/default-icon.jpeg"} alt="User profile image" className='rounded-full w-24 h-24' />
+                    {(chatDetails.isOwner || chatDetails.isAdmin) && <div className='cursor-pointer' onClick={() => {if(isBigDevice) setDisplay("Edit"); else router.push(`/chat/${encodeURIComponent(chatname)}/edit-chat`)}}>
+                        <FaPencil className='bg-[#434343] rounded-full w-9 h-9 p-1 border-4 border-[#202020] absolute bottom-0 right-0' />
+                    </div>}
+                </div>
+                <div className='my-3'>
+                    <h2 className='text-xl font-semibold text-center my-1'>{chatname}</h2>
+                </div>
+            </div>
+        </div>
+        <div className='px-6 relative h-[71vh]'>
+            <div className='flex flex-col mt-1 relative'>
+                <div className='flex items-center gap-4 group'>
+                    <p className='sm:text-2xl text-lg font-thin'>Description</p>
+                    {(chatDetails.isOwner || chatDetails.isAdmin) && <FaPencil className={`w-4 h-4 cursor-pointer transition-opacity duration-200 ${isBigDevice ? 'opacity-0 group-hover:opacity-100' : 'opacity-100'}`} onClick={() => {if(isBigDevice) setDisplay("Edit"); else router.push(`/chat/${encodeURIComponent(chatname)}/edit-chat`)}} />}
+                </div>
+                <p className='mt-3 font-medium text-sm text-[#00FF85]'>{chatDetails.description}</p>
+            </div>
+            <div className='flex justify-between items-center my-5 relative'>
+                <p className='sm:text-2xl text-lg font-thin'>Members ({chatDetails.memberDetails?.length})</p>
+                <div className="relative">
+                    <input type="text" placeholder="Search members..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className={`bg-[#272626] rounded-lg sm:px-5 px-2 py-1 sm:text-base text-sm outline-none ${showSearch ? 'block' : 'hidden'}`}/>
+                    {showSearch ? (
+                        <IoClose className='sm:h-6 sm:w-6 sm:mx-4 cursor-pointer absolute sm:top-1 sm:-right-3 right-1 top-[6px]' onClick={handleSearchClose}/>
+                    ) : (<BsSearch className='sm:h-6 sm:w-6 sm:mx-4 cursor-pointer' onClick={() => setShowSearch(true)}/>)}
+                </div>
+            </div>
+            <div className='h-[60%] overflow-y-auto'>
+                {chatDetails.memberDetails
+                    ?.filter(member => member.username?.toLowerCase().includes(searchQuery.toLowerCase()))
+                    ?.map((member, index) => (
+                        <div key={index}>
+                            <div className='flex items-center gap-5 my-2 relative'>
+                                <img src={member.profilePicture} alt="User profile" className='rounded-full w-16 h-16 border-4 border-[#2B2B2B]' />
+                                <div>
+                                    <p className='text-lg font-semibold'>
+                                        {member.username === userName ? "You" : member.username}
+                                        {(member.isOwner || member.isAdmin) && 
+                                            <span className='bg-[#272626] p-1 rounded-lg text-xs font-light mx-2'>Admin</span>
+                                        } 
+                                        {member.isBanned && 
+                                            <span className='bg-[#272626] p-1 rounded-lg text-xs font-light mx-2'>Banned</span>
+                                        }
+                                    </p>
+                                    <p className='text-[#00FF85]'>Online</p>
+                                </div>
+                                {showAdminPowers && <AdminPowers isVisible={selectedMember === index} member={member} chatname={chatname} setChatDetails={setChatDetails} setShowAdminPowers={setShowAdminPowers} />}
+                                {(chatDetails.isOwner || chatDetails.isAdmin) && 
+                                !member.isOwner && 
+                                member.username !== userName && 
+                                    <IoMdMore 
+                                        className='absolute top-4 right-6 h-7 w-7 cursor-pointer' 
+                                        onClick={() => handleMoreClick(index)} 
+                                    />
+                                }
+                            </div>
+                            <div className='bg-[#434343] sm:h-[2px] h-[1px]'></div>
+                        </div>
+                    ))}
+            </div>
+            <div className='absolute bottom-0 left-5 text-lg font-semibold cursor-pointer select-none'>
+                {!chatDetails.isOwner && <div className='flex items-center gap-2' onClick={leaveChat}>
+                    <FiLogOut />
+                    <p>Leave Convo</p>
+                </div> }
+                {chatDetails.isOwner && <div className='flex items-center gap-2' onClick={deleteChat}>
+                    <MdDeleteOutline />
+                    <p>Delete Convo</p>
+                </div> }
             </div>
         </div>
     </div>
-    {chatDetails?.chatname === "Convora AI" && <p className='sm:text-2xl text-lg font-thin text-center py-5'>Chat with Convora AI</p>}
-    {chatDetails?.chatname !== "Convora AI" && <div className='px-6 h-[60vh]'>
-        <div className='flex justify-between items-center my-5 relative'>
-            <p className='sm:text-2xl text-lg font-thin'>Members ({chatDetails.memberDetails?.length})</p>
-            <div className="relative">
-                <input type="text" placeholder="Search members..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className={`bg-[#272626] rounded-lg sm:px-5 px-2 py-1 sm:text-base text-sm outline-none ${showSearch ? 'block' : 'hidden'}`}/>
-                {showSearch ? (
-                    <IoClose className='sm:h-6 sm:w-6 sm:mx-4 cursor-pointer absolute sm:top-1 sm:-right-3 right-1 top-[6px]' onClick={handleSearchClose}/>
-                ) : (<BsSearch className='sm:h-6 sm:w-6 sm:mx-4 cursor-pointer' onClick={() => setShowSearch(true)}/>)}
-            </div>
-        </div>
-        <div className='h-[80%] overflow-y-auto'>
-            {chatDetails.memberDetails
-                ?.filter(member => member.username?.toLowerCase().includes(searchQuery.toLowerCase()))
-                ?.map((member, index) => (
-                    <div key={index}>
-                        <div className='flex items-center gap-5 my-2 relative'>
-                            <img src={member.profilePicture} alt="User profile" className='rounded-full w-16 h-16 border-4 border-[#2B2B2B]' />
-                            <div>
-                                <p className='text-lg font-semibold'>
-                                    {member.username === userName ? "You" : member.username}
-                                    {(member.isOwner || member.isAdmin) && 
-                                        <span className='bg-[#272626] p-1 rounded-lg text-xs font-light mx-2'>Admin</span>
-                                    } 
-                                    {member.isBanned && 
-                                        <span className='bg-[#272626] p-1 rounded-lg text-xs font-light mx-2'>Banned</span>
-                                    }
-                                </p>
-                                <p className='text-[#00FF85]'>Online</p>
-                            </div>
-                            {showAdminPowers && <AdminPowers isVisible={selectedMember === index} member={member} chatname={chatname} setChatDetails={setChatDetails} setShowAdminPowers={setShowAdminPowers} />}
-                            {(chatDetails.isOwner || chatDetails.isAdmin) && 
-                            !member.isOwner && 
-                            member.username !== userName && 
-                                <IoMdMore 
-                                    className='absolute top-4 right-6 h-7 w-7 cursor-pointer' 
-                                    onClick={() => handleMoreClick(index)} 
-                                />
-                            }
-                        </div>
-                        <div className='bg-[#434343] sm:h-[2px] h-[1px]'></div>
-                    </div>
-                ))}
-        </div>
-        <div className='absolute bottom-0 left-5 text-lg font-semibold cursor-pointer select-none'>
-            {!chatDetails.isOwner && <div className='flex items-center gap-2' onClick={leaveChat}>
-                <FiLogOut />
-                <p>Leave Convo</p>
-            </div> }
-            {chatDetails.isOwner && <div className='flex items-center gap-2' onClick={deleteChat}>
-                <MdDeleteOutline />
-                <p>Delete Convo</p>
-            </div> }
-        </div>
-    </div>}
     </>
   )
 }
