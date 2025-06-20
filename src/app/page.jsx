@@ -101,7 +101,6 @@ export default function Home() {
     useEffect(() => {
         if(userName){
             socket.on("message", (username, message, replyObj, chatname) => {
-                console.log(message, chatname)
                 if (chatname && username && message) {
                     setFilteredRooms(prevRooms => {
                         const updatedRooms = prevRooms.map(room => {

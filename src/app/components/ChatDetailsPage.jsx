@@ -323,14 +323,14 @@ export default function Details({chatname, setRooms = null, isBigDevice, setDisp
         </div>
         <div className='px-6 relative h-[71vh]'>
             {chatDetails.description && <div className='flex flex-col mt-1 relative'>
-                <div className='flex items-center gap-4 group'>
-                    <p className='sm:text-2xl text-lg font-thin'>Description</p>
-                    {(chatDetails.isOwner || chatDetails.isAdmin) && <FaPencil className={`w-4 h-4 cursor-pointer transition-opacity duration-200 ${isBigDevice ? 'opacity-0 group-hover:opacity-100' : 'opacity-100'}`} onClick={() => {if(isBigDevice) setDisplay("Edit"); else router.push(`/chat/${encodeURIComponent(chatname)}/edit-chat`)}} />}
+                <div className='flex items-center gap-4 group' onClick={() => {if(!isBigDevice) router.push(`/chat/${encodeURIComponent(chatname)}/edit-chat`) }}>
+                    <p className='sm:text-2xl text-xl font-thin'>Description</p>
+                    {(chatDetails.isOwner || chatDetails.isAdmin) && isBigDevice && <FaPencil className="w-4 h-4 cursor-pointer transition-opacity duration-200 opacity-0 group-hover:opacity-100" onClick={() => {if(isBigDevice) setDisplay("Edit"); else router.push(`/chat/${encodeURIComponent(chatname)}/edit-chat`)}} />}
                 </div>
-                <p className='mt-3 font-medium text-sm text-[#00FF85]'>{chatDetails.description}</p>
+                <p className='my-5 sm:font-medium text-sm text-[#00FF85]'>{chatDetails.description}</p>
             </div>}
-            <div className='flex justify-between items-center my-5 relative'>
-                <p className='sm:text-2xl text-lg font-thin'>Members ({chatDetails.memberDetails?.length})</p>
+            <div className='flex justify-between items-center relative'>
+                <p className='sm:text-2xl text-xl font-thin'>Members ({chatDetails.memberDetails?.length})</p>
                 <div className="relative">
                     <input type="text" placeholder="Search members..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className={`bg-[#272626] rounded-lg sm:px-5 px-2 py-1 sm:text-base text-sm outline-none ${showSearch ? 'block' : 'hidden'}`}/>
                     {showSearch ? (
@@ -338,7 +338,7 @@ export default function Details({chatname, setRooms = null, isBigDevice, setDisp
                     ) : (<BsSearch className='sm:h-6 sm:w-6 sm:mx-4 cursor-pointer' onClick={() => setShowSearch(true)}/>)}
                 </div>
             </div>
-            <div className='h-[60%] overflow-y-auto'>
+            <div className='h-[60%] overflow-y-auto my-5'>
                 {chatDetails.memberDetails
                     ?.filter(member => member.username?.toLowerCase().includes(searchQuery.toLowerCase()))
                     ?.map((member, index) => (
