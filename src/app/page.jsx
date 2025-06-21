@@ -100,9 +100,36 @@ export default function Home() {
 
     useEffect(() => {
         if(userName){
+            socket.emit("register", userName);
+
+            socket.on("joinedChat", (chatname, profilePicture) => {
+                const updateRoomState = (prevRooms) => {
+                    const alreadyExists = prevRooms.some(room => room.chatname === chatname);
+                    if (alreadyExists) return prevRooms;
+
+                    const updatedRooms = [...prevRooms, {
+                        chatname,
+                        profilePicture: profilePicture || "/images/default-icon.jpeg",
+                        messageText: "",
+                        sendByUsername: "",
+                        image: { imageName: "" },
+                        voice: "",
+                        file: { fileName: "" },
+                        video: { videoName: "" },
+                        date: new Date().toISOString(),
+                    }];
+
+                    localStorage.setItem("rooms", JSON.stringify(updatedRooms));
+                    return updatedRooms;
+                };
+
+                setFilteredRooms(updateRoomState);
+                setRooms(updateRoomState);
+            });
+
             socket.on("message", (username, message, replyObj, chatname) => {
                 if (chatname && username && message) {
-                    setFilteredRooms(prevRooms => {
+                    const updateRoomState = prevRooms => {
                         const updatedRooms = prevRooms.map(room => {
                             if (room.chatname === chatname) {
                                 return {
@@ -120,13 +147,15 @@ export default function Home() {
                         });
                         localStorage.setItem("rooms", JSON.stringify(updatedRooms));
                         return updatedRooms;
-                    });
+                    };
+                    setFilteredRooms(updateRoomState);
+                    setRooms(updateRoomState);
                 }
             })
 
             socket.on('receiveImage', (username, image, imageName, replyObj, cname) => {
                 if (cname && username && image) {
-                    setFilteredRooms(prevRooms => {
+                    const updateRoomState = prevRooms => {
                         const updatedRooms = prevRooms.map(room => {
                             if (room.chatname === cname) {
                                 return {
@@ -144,16 +173,19 @@ export default function Home() {
                         });
                         localStorage.setItem("rooms", JSON.stringify(updatedRooms));
                         return updatedRooms;
-                    });
+                    };
+                    setFilteredRooms(updateRoomState);
+                    setRooms(updateRoomState);
                 }
             });
-
             socket.on("roomDeleted", (message, cname) => {
-                setFilteredRooms(prevRooms => {
+                const updateRoomState = prevRooms => {
                     const updatedRooms = prevRooms.filter(room => room.chatname !== cname);
                     localStorage.setItem("rooms", JSON.stringify(updatedRooms));
                     return updatedRooms;
-                });
+                };
+                setFilteredRooms(updateRoomState);
+                setRooms(updateRoomState);
                 if (isBigDevice && currentRoom === cname) {
                     setDisplay("DefaultPage");
                     setCurrentRoom('');
@@ -166,30 +198,34 @@ export default function Home() {
                         setDisplay("DefaultPage");
                         setCurrentRoom('');
                     }
-                    setFilteredRooms(prevRooms => {
+                    const updateRoomState = prevRooms => {
                         const updatedRooms = prevRooms.filter(room => room.chatname !== cname);
                         localStorage.setItem("rooms", JSON.stringify(updatedRooms));
                         return updatedRooms;
-                    });
+                    };
+                    setFilteredRooms(updateRoomState);
+                    setRooms(updateRoomState);
                 }
             });
 
             socket.on("banned", (username, type, userAdmin, cname) => {
-                if (username === userName) {
+                if (username === userName){
                     if(isBigDevice && currentRoom === cname){
                         setDisplay("DefaultPage");
                         setCurrentRoom('');
                     }
-                    setFilteredRooms(prevRooms => {
+                    const updateRoomState = prevRooms => {
                         const updatedRooms = prevRooms.filter(room => room.chatname !== cname);
                         localStorage.setItem("rooms", JSON.stringify(updatedRooms));
                         return updatedRooms;
-                    });
+                    };
+                    setFilteredRooms(updateRoomState);
+                    setRooms(updateRoomState);
                 }
             });
 
             socket.on("chatProfileUpdate", (oldName, newName, profilePicture, message) => {
-                setFilteredRooms(prevRooms => {
+                const updateRoomState = prevRooms => {
                     const updatedRooms = prevRooms.map(room => {
                         if (room.chatname === oldName) {
                             return {
@@ -203,7 +239,9 @@ export default function Home() {
                     });
                     localStorage.setItem("rooms", JSON.stringify(updatedRooms));
                     return updatedRooms;
-                });
+                };
+                setFilteredRooms(updateRoomState);
+                setRooms(updateRoomState);
 
                 if (isBigDevice && currentRoom === oldName) {
                     setCurrentRoom(newName);
@@ -212,7 +250,7 @@ export default function Home() {
 
             socket.on('receive-voice', (username, audioData, replyObj, cname) => {
                 if (cname && username && audioData) {
-                    setFilteredRooms(prevRooms => {
+                    const updateRoomState = prevRooms => {
                         const updatedRooms = prevRooms.map(room => {
                             if (room.chatname === cname) {
                                 return {
@@ -230,13 +268,15 @@ export default function Home() {
                         });
                         localStorage.setItem("rooms", JSON.stringify(updatedRooms));
                         return updatedRooms;
-                    });
+                    };
+                    setFilteredRooms(updateRoomState);
+                    setRooms(updateRoomState);
                 }
             });
 
             socket.on('receive-file', (username, fileUrl, fileName, replyObj, cname) => {
                 if (cname && username && fileUrl) {
-                    setFilteredRooms(prevRooms => {
+                    const updateRoomState = prevRooms => {
                         const updatedRooms = prevRooms.map(room => {
                             if (room.chatname === cname) {
                                 return {
@@ -254,13 +294,15 @@ export default function Home() {
                         });
                         localStorage.setItem("rooms", JSON.stringify(updatedRooms));
                         return updatedRooms;
-                    });
+                    };
+                    setFilteredRooms(updateRoomState);
+                    setRooms(updateRoomState);
                 }
             });
 
             socket.on('receive-video', (username, videoUrl, videoName, replyObj, cname) => {
                 if (cname && username && videoUrl) {
-                    setFilteredRooms(prevRooms => {
+                    const updateRoomState = prevRooms => {
                         const updatedRooms = prevRooms.map(room => {
                             if (room.chatname === cname) {
                                 return {
@@ -278,7 +320,9 @@ export default function Home() {
                         });
                         localStorage.setItem("rooms", JSON.stringify(updatedRooms));
                         return updatedRooms;
-                    });
+                    };
+                    setFilteredRooms(updateRoomState);
+                    setRooms(updateRoomState);
                 }
             });
 

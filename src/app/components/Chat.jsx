@@ -28,10 +28,10 @@ function Chat({r, username}) {
                 <span className='text-[#4A494C] text-sm font-medium'>{r.sendByUsername === username ? "You" : r.sendByUsername}{r.sendByUsername ? ":" : ""}</span>
                 <span className='text-white text-sm mx-2'>
                     {modifyMessageBody(r.messageText, false)}
-                    {r.image.imageName ? <div className="flex items-center gap-1"><FaImage />{modifyMessageBody(r.image.imageName, true)}</div> : ""}
-                    {r.video.videoName ? <div className="flex items-center gap-1"><IoVideocam />{modifyMessageBody(r.video.videoName, true)}</div> : ""}
+                    {r.image?.imageName ? <div className="flex items-center gap-1"><FaImage />{modifyMessageBody(r.image.imageName, true)}</div> : ""}
+                    {r.video?.videoName ? <div className="flex items-center gap-1"><IoVideocam />{modifyMessageBody(r.video.videoName, true)}</div> : ""}
                     {r.voice ? <div className="flex items-center gap-1"><AiFillAudio /></div> : ""}
-                    {r.file.fileName ? <div className="flex items-center gap-1"><FaFileAlt />{modifyMessageBody(r.file.fileName, true)}</div> : ""}
+                    {r.file?.fileName ? <div className="flex items-center gap-1"><FaFileAlt />{modifyMessageBody(r.file.fileName, true)}</div> : ""}
                 </span>
             </div>
         </div>

@@ -156,8 +156,19 @@ export default function Details({chatname, setRooms = null, isBigDevice, setDisp
         const data = await response.json();
 
         if(data.success){
+            setChatDetails(prevDetails => ({
+                ...prevDetails,
+                memberDetails: [...prevDetails.memberDetails, {
+                    isAdmin: false, 
+                    isBanned: false, 
+                    isOwner: false, 
+                    username: data.data.username, 
+                    profilePicture: data.data.profilePicture
+                }],
+                memberUsernames: [...prevDetails.memberUsernames, data.data.username]
+            }));
             toast.success(data.message);
-            socket.emit("userJoined", {chatname, username: data.data.username, text: `${userName} added ${data.data.username}`, profilePicture: data.data.profilePicture});
+            socket.emit("addUser", {chatname, username: data.data.username, text: `${userName} added ${data.data.username}`, profilePicture: data.data.profilePicture, chatProfilePicture: chatDetails.profilePicture});
             await sendSystemMessage(`Admin added ${data.data.username}`);
         } else{
             toast.error(data.message);
@@ -322,14 +333,14 @@ export default function Details({chatname, setRooms = null, isBigDevice, setDisp
             </div>
         </div>
         <div className='px-6 relative h-[71vh]'>
-            {chatDetails.description && <div className='flex flex-col mt-1 relative'>
+            {chatDetails.description && <div className='flex flex-col mt-5 relative'>
                 <div className='flex items-center gap-4 group' onClick={() => {if(!isBigDevice) router.push(`/chat/${encodeURIComponent(chatname)}/edit-chat`) }}>
                     <p className='sm:text-2xl text-xl font-thin'>Description</p>
                     {(chatDetails.isOwner || chatDetails.isAdmin) && isBigDevice && <FaPencil className="w-4 h-4 cursor-pointer transition-opacity duration-200 opacity-0 group-hover:opacity-100" onClick={() => {if(isBigDevice) setDisplay("Edit"); else router.push(`/chat/${encodeURIComponent(chatname)}/edit-chat`)}} />}
                 </div>
-                <p className='my-5 sm:font-medium text-sm text-[#00FF85]'>{chatDetails.description}</p>
+                <p className='mt-5 sm:font-medium text-sm text-[#00FF85]'>{chatDetails.description}</p>
             </div>}
-            <div className='flex justify-between items-center relative'>
+            <div className='flex justify-between items-center relative mt-5'>
                 <p className='sm:text-2xl text-xl font-thin'>Members ({chatDetails.memberDetails?.length})</p>
                 <div className="relative">
                     <input type="text" placeholder="Search members..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className={`bg-[#272626] rounded-lg sm:px-5 px-2 py-1 sm:text-base text-sm outline-none ${showSearch ? 'block' : 'hidden'}`}/>
