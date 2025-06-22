@@ -2,6 +2,7 @@
 import React, {useRef} from 'react'
 import { socket } from '@/socket';
 import Link from 'next/link';
+import { toast } from 'react-toastify';
 
 export default function AdminSideMenu({setChatDetails, chatname}) {
 
@@ -22,8 +23,11 @@ export default function AdminSideMenu({setChatDetails, chatname}) {
         const data = await response.json();
 
         if(data.success){
+            toast.success(data.message);
             socket.emit("backgroundImageChanged", {chatname, backgroundImage: data.data});
             setChatDetails(p => ({...p, backgroundImage: data.data}));
+        } else{
+            toast.error(data.message);
         }
 
         if (backgroundImageRef.current) {

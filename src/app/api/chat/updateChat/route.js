@@ -63,6 +63,12 @@ export async function POST(req){
     }
 
     if(convoname){
+        if(typeof convoname !== 'string'){
+            return new ApiResponse("Chatname must be a string", null, false, 400);
+        }
+        if(convoname.length < 6 || convoname.length > 20){
+            return new ApiResponse("Chatname must be between 6 and 20 characters", null, false, 400);
+        }
         const chatWithSameName = await Chat.findOne({chatname: convoname, _id: {$ne: chat._id}});
         if(chatWithSameName){
             return new ApiResponse("Chat with this name already exists", null, false, 400)
@@ -71,6 +77,12 @@ export async function POST(req){
     }
 
     if(description){
+        if(typeof description !== 'string'){
+            return new ApiResponse("Description must be a string", null, false, 400);
+        }
+        if(description.length > 200){
+            return new ApiResponse("Description cannot exceed 200 characters", null, false, 400);
+        }
         chat.description = description;
         isDescriptionChanged = true;
     }
@@ -92,6 +104,12 @@ export async function POST(req){
         chat.profilePicture = url;
     }
     if(password){
+        if(typeof password !== 'string'){
+            return new ApiResponse("Password must be a string", null, false, 400);
+        }
+        if(password.length < 8 || password.length > 20){
+            return new ApiResponse("Password must be between 8 and 20 characters", null, false, 400);
+        }
         chat.password = password;
     }
 

@@ -51,6 +51,15 @@ export async function POST(req) {
         return new ApiResponse(result.error.errors[0].message, null, false, 400);
     }
 
+    if(description){
+        if(typeof description !== 'string'){
+            return new ApiResponse("Description must be a string", null, false, 400);
+        }
+        if(description.length > 200){
+            return new ApiResponse("Description cannot exceed 200 characters", null, false, 400);
+        }
+    }
+
     const chat = await Chat.findOne({chatname});
 
     if(chat) {

@@ -77,7 +77,7 @@ export async function POST(req) {
           foreignField: "_id",
           as: "userDetails",
           pipeline: [
-            { $project: { username: 1, _id: 0 } }
+            { $project: { username: 1, profilePicture: 1, _id: 0 } }
           ]
         }
       },
@@ -174,6 +174,7 @@ export async function POST(req) {
             }
           },
           username: "$userDetails.username",
+          profilePicture: "$userDetails.profilePicture",
           createdAt: 1
         }
       }
