@@ -13,6 +13,7 @@ import { FaCamera } from "react-icons/fa";
 import { BsFillSendFill } from "react-icons/bs";
 import FileSend from '@/app/components/FileSend';
 import FileMessage from '@/app/components/FileMessage';
+import VoiceMessage from '@/app/components/VoiceMessage';
 
 let typingTimeout;
 
@@ -170,21 +171,26 @@ export default function Chat({chatname, setChat = null, setRooms = null, isBigDe
 
         setReply({replyId: "", replyUsername: "", replyText: "", replyImage: "", replyVideo: "", replyAudio: "", replyFile: {fileUrl: "", fileName: ""}});
 
-        const response = await fetch("/api/message/sendMedia", {
+        fetch("/api/message/sendMedia", {
             method: 'POST',
             body: formData,
-        });
-    
-        const data = await response.json();
+        })
+        .then(response => response.json())
+        .then(data => {
+            if(data.success){
+                socket.emit('sendImage', {chatname, username: userName, image: data.data.fileUrl, imageName: data.data.fileName, replyObj, allUsers: chatDetails.memberUsernames, profilePicture: chatDetails.profilePicture, userProfilePicture});
 
-        if(data.success){
-            socket.emit('sendImage', {chatname, username: userName, image: data.data.fileUrl, imageName: data.data.fileName, replyObj, allUsers: chatDetails.memberUsernames, profilePicture: chatDetails.profilePicture, userProfilePicture});
-            setMessages(m => [...m, {...replyObj, text: "", image: {imageUrl: data.data.fileUrl, imageName: data.data.fileName},voice: "",video: {videoUrl: "", videoName: ""},file: {fileUrl: "", fileName: ""}, isSystemMessage: false, username: userName, profilePicture: userProfilePicture, isSentByMe: true, createdAt: new Date().toISOString()}])
-            if(isBigDevice && setRooms !== null){
-                setRooms(prevRooms => prevRooms.map(room => room.chatname === chatname ? { ...room, messageText: "", image: {imageName: data.data.fileName}, video: {videoName: ""}, voice: "", file: {fileName: ""}, sendByUsername: userName } : room));
+                setMessages(m => [...m, {...replyObj, text: "", image: {imageUrl: data.data.fileUrl, imageName: data.data.fileName},voice: "",video: {videoUrl: "", videoName: ""},file: {fileUrl: "", fileName: ""}, isSystemMessage: false, username: userName, profilePicture: userProfilePicture, isSentByMe: true, createdAt: new Date().toISOString()}])
+
+                if(isBigDevice && setRooms !== null){
+                    setRooms(prevRooms => prevRooms.map(room => room.chatname === chatname ? { ...room, messageText: "", image: {imageName: data.data.fileName}, video: {videoName: ""}, voice: "", file: {fileName: ""}, sendByUsername: userName } : room));
+                }
+                localStorage.setItem("rooms", JSON.stringify(localStorage.getItem("rooms") ? JSON.parse(localStorage.getItem("rooms")).map(room => room.chatname === chatname ? { ...room, messageText: "", image: {imageName: data.data.fileName}, video: {videoName: ""}, voice: "", file: {fileName: ""}, sendByUsername: userName } : room) : []));
             }
-            localStorage.setItem("rooms", JSON.stringify(localStorage.getItem("rooms") ? JSON.parse(localStorage.getItem("rooms")).map(room => room.chatname === chatname ? { ...room, messageText: "", image: {imageName: data.data.fileName}, video: {videoName: ""}, voice: "", file: {fileName: ""}, sendByUsername: userName } : room) : []));
-        }
+        })
+        .catch(error => {
+            console.error("Error uploading media:", error);
+        });
     }
 
     async function sendVoice(audioFile, messageId) {
@@ -201,11 +207,13 @@ export default function Chat({chatname, setChat = null, setRooms = null, isBigDe
         formData.append('replyUsername', reply.replyUsername);
         formData.append('type', "voice");
 
-        const response = await fetch("/api/message/sendMedia", { 
+        fetch("/api/message/sendMedia", { 
             method: 'POST',
             body: formData,
-        });
-        const data = await response.json();
+        })
+        .catch(error => {
+            console.error("Error sending voice message: ", error)
+        })
     }
 
     const startRecording = async (type) => {
@@ -257,7 +265,7 @@ export default function Chat({chatname, setChat = null, setRooms = null, isBigDe
             setMessages((m) => [...m, {...replyObj, text: '', image: {imageUrl: "", imageName: ""},voice: audioURL,video: {videoUrl: "", videoName: ""},file: {fileUrl: "", fileName: ""}, isSystemMessage: false, username: userName, profilePicture: userProfilePicture, isSentByMe: true, createdAt: new Date().toISOString()}]);
 
 
-            await sendVoice(audioFile, messageId);
+            sendVoice(audioFile, messageId);
             };
         }
     };
@@ -353,21 +361,23 @@ export default function Chat({chatname, setChat = null, setRooms = null, isBigDe
 
         setReply({replyId: "", replyUsername: "", replyText: "", replyImage: "", replyVideo: "", replyAudio: "", replyFile: {fileUrl: "", fileName: ""}});
         
-        const response = await fetch("/api/message/sendMedia", {
+        fetch("/api/message/sendMedia", {
             method: 'POST',
             body: formData,
-        });
-    
-        const data = await response.json();
-
-        if(data.success){
-            setMessages((m) => [...m,{...replyObj, text: '', image: {imageUrl: "", imageName: ""},voice: "",video: {videoUrl: "", videoName: ""}, file: {fileUrl: data.data.fileUrl, fileName: data.data.fileName}, isSystemMessage: false, username: userName, profilePicture: userProfilePicture, isSentByMe: true, createdAt: new Date().toISOString()}]);
-            if(isBigDevice && setRooms !== null){
-                setRooms(prevRooms => prevRooms.map(room => room.chatname === chatname ? { ...room, messageText: "", image: {imageName: ""}, video: {videoName: ""}, voice: "", file: {fileName: data.data.fileName}, sendByUsername: userName } : room));
+        })
+        .then(response => response.json())
+        .then(data => {
+            if(data.success){
+                setMessages((m) => [...m,{...replyObj, text: '', image: {imageUrl: "", imageName: ""},voice: "",video: {videoUrl: "", videoName: ""}, file: {fileUrl: data.data.fileUrl, fileName: data.data.fileName}, isSystemMessage: false, username: userName, profilePicture: userProfilePicture, isSentByMe: true, createdAt: new Date().toISOString()}]);
+                if(isBigDevice && setRooms !== null){
+                    setRooms(prevRooms => prevRooms.map(room => room.chatname === chatname ? { ...room, messageText: "", image: {imageName: ""}, video: {videoName: ""}, voice: "", file: {fileName: data.data.fileName}, sendByUsername: userName } : room));
+                }
+                localStorage.setItem("rooms", JSON.stringify(localStorage.getItem("rooms") ? JSON.parse(localStorage.getItem("rooms")).map(room => room.chatname === chatname ? { ...room, messageText: "", image: {imageName: ""}, video: {videoName: ""}, voice: "", file: {fileName: data.data.fileName}, sendByUsername: userName } : room) : []));
+                socket.emit("send-file", {username: userName, chatname, fileUrl: data.data.fileUrl, fileName: data.data.fileName, replyObj, allUsers: chatDetails.memberUsernames, profilePicture: chatDetails.profilePicture, userProfilePicture});
             }
-            localStorage.setItem("rooms", JSON.stringify(localStorage.getItem("rooms") ? JSON.parse(localStorage.getItem("rooms")).map(room => room.chatname === chatname ? { ...room, messageText: "", image: {imageName: ""}, video: {videoName: ""}, voice: "", file: {fileName: data.data.fileName}, sendByUsername: userName } : room) : []));
-            socket.emit("send-file", {username: userName, chatname, fileUrl: data.data.fileUrl, fileName: data.data.fileName, replyObj, allUsers: chatDetails.memberUsernames, profilePicture: chatDetails.profilePicture, userProfilePicture});
-        }
+        })
+        .catch(error => console.error(error))
+
     }
     
     async function sendVideo(e) {
@@ -387,22 +397,24 @@ export default function Chat({chatname, setChat = null, setRooms = null, isBigDe
         formData.append('type', "video");
 
         
-        const response = await fetch("/api/message/sendMedia", {
+        fetch("/api/message/sendMedia", {
             method: 'POST',
             body: formData,
-        });
-    
-        const data = await response.json();
-
-        if(data.success){
-            setMessages((m) => [...m,{...replyObj, text: '', image: {imageUrl: "", imageName: ""},voice: "",video: {videoUrl: data.data.fileUrl, videoName: data.data.fileName},file: {fileUrl: "", fileName: ""}, isSystemMessage: false, username: userName, profilePicture: userProfilePicture, isSentByMe: true, createdAt: new Date().toISOString()}]);
-            if(isBigDevice && setRooms !== null){
-                setRooms(prevRooms => prevRooms.map(room => room.chatname === chatname ? { ...room, messageText: "", image: {imageName: ""}, video: {videoName: data.data.fileName}, voice: "", file: {fileName: ""}, sendByUsername: userName } : room));
+        })
+        .then(response => response.json())
+        .then(data => {
+            if(data.success){
+                setMessages((m) => [...m,{...replyObj, text: '', image: {imageUrl: "", imageName: ""},voice: "",video: {videoUrl: data.data.fileUrl, videoName: data.data.fileName},file: {fileUrl: "", fileName: ""}, isSystemMessage: false, username: userName, profilePicture: userProfilePicture, isSentByMe: true, createdAt: new Date().toISOString()}]);
+                if(isBigDevice && setRooms !== null){
+                    setRooms(prevRooms => prevRooms.map(room => room.chatname === chatname ? { ...room, messageText: "", image: {imageName: ""}, video: {videoName: data.data.fileName}, voice: "", file: {fileName: ""}, sendByUsername: userName } : room));
+                }
+                localStorage.setItem("rooms", JSON.stringify(localStorage.getItem("rooms") ? JSON.parse(localStorage.getItem("rooms")).map(room => room.chatname === chatname ? { ...room, messageText: "", image: {imageName: ""}, video: {videoName: data.data.fileName}, voice: "", file: {fileName: ""}, sendByUsername: userName } : room) : []));
+                socket.emit("send-video", {username: userName, chatname, videoUrl: data.data.fileUrl, videoName: data.data.fileName, replyObj, allUsers: chatDetails.memberUsernames, profilePicture: chatDetails.profilePicture, userProfilePicture});
+                setReply({replyId: "", replyUsername: "", replyText: "", replyImage: "", replyVideo: "", replyAudio: "", replyFile: {fileUrl: "", fileName: ""}});
             }
-            localStorage.setItem("rooms", JSON.stringify(localStorage.getItem("rooms") ? JSON.parse(localStorage.getItem("rooms")).map(room => room.chatname === chatname ? { ...room, messageText: "", image: {imageName: ""}, video: {videoName: data.data.fileName}, voice: "", file: {fileName: ""}, sendByUsername: userName } : room) : []));
-            socket.emit("send-video", {username: userName, chatname, videoUrl: data.data.fileUrl, videoName: data.data.fileName, replyObj, allUsers: chatDetails.memberUsernames, profilePicture: chatDetails.profilePicture, userProfilePicture});
-            setReply({replyId: "", replyUsername: "", replyText: "", replyImage: "", replyVideo: "", replyAudio: "", replyFile: {fileUrl: "", fileName: ""}});
-        }
+        })
+        .catch(error => console.error(error))
+
     }
 
     useEffect(() => {
@@ -762,14 +774,15 @@ export default function Chat({chatname, setChat = null, setRooms = null, isBigDe
                         <div className="text-xs text-gray-400">{message.replyUsername}</div>
                         {message.replyText && <div>{highlightUsernames(message.replyText)}</div>}
                         {message.replyImage && <img src={message.replyImage} alt='Image' className='w-30 h-20' />}
+                        {message.replyAudio && <VoiceMessage src={message.replyAudio} userProfilePicture={message.profilePicture} replyIcon={renderReplyIcon} isReply={true} />}
                         {message.replyVideo && <video src={message.replyVideo} className="w-30 h-20 pointer-events-none" muted preload="metadata" />}
-                        {message.replyFile?.fileUrl && <FileMessage downloadFile={downloadFile} message={{ file: message.replyFile }} isReply={true} />}
+                        {message.replyFile?.fileUrl && <div className='flex justify-center'><FileMessage downloadFile={downloadFile} message={message} isReply={true} replyIcon={renderReplyIcon} /></div>}
                     </div>
                 );
 
                 const renderHeader = () => (
                     !isSameSenderAsPrevious && !message.isSystemMessage && (
-                        <div className="flex items-center gap-2 mb-1">
+                        <div className="flex items-center gap-2 mb-2">
                             <img src={message.profilePicture} alt="User profile" className='sm:w-8 w-6 sm:h-8 h-6 rounded-full border-2 border-[#2B2B2B]' />
                             <span className='font-medium text-sm'>{message.username}</span>
                         </div>
@@ -780,21 +793,25 @@ export default function Chat({chatname, setChat = null, setRooms = null, isBigDe
                     <>
                         {message.isReply && renderReplyPreview()}
                         {message.text && (
-                            <div className={`mb-2 px-3 py-2 rounded-lg ${message.isSentByMe ? "bg-[#333232]" : "bg-[#171616]"}`}>{highlightUsernames(message.text)}</div>
+                            <div className={`mb-2 px-3 pr-5 py-2 whitespace-pre-wrap rounded-lg relative ${message.isSentByMe ? "bg-[#333232]" : "bg-[#171616]"}`}>{renderReplyIcon()}{highlightUsernames(message.text)}</div>
                         )}
                         {message.image?.imageUrl && (
-                            <img src={message.image.imageUrl} alt={message.image.imageName} className="w-[350px] h-[200px] mb-2 rounded-md" />
+                            <div className={`relative rounded-lg pt-6 ${message.isSentByMe ? "bg-[#333232]" : "bg-[#171616]"}`}>
+                                {renderReplyIcon()}
+                                <img src={message.image.imageUrl} alt={message.image.imageName} className="w-[350px] h-[200px] mb-2 rounded-md" />
+                            </div>
                         )}
                         {message.video?.videoUrl && (
-                            <video className="w-[350px] h-[200px] mb-2" src={message.video.videoUrl} controls />
+                            <div className={`relative max-w-[350px] mb-7 max-h-[200px] rounded-lg pt-6 ${message.isSentByMe ? "bg-[#333232]" : "bg-[#171616]"}`}>
+                                {renderReplyIcon()}
+                                <video className='rounded-lg' src={message.video.videoUrl} controls />
+                            </div>
                         )}
                         {message.voice && (
-                            <audio controls className='max-sm:w-[60vw] mb-2'>
-                                <source src={message.voice} type='audio/mp3' />
-                            </audio>
+                            <VoiceMessage src={message.voice} userProfilePicture={message.profilePicture} replyIcon={renderReplyIcon} />
                         )}
                         {message.file?.fileUrl && (
-                            <FileMessage downloadFile={downloadFile} message={message} isReply={message.isReply} />
+                            <FileMessage downloadFile={downloadFile} message={message} isReply={message.isReply} replyIcon={renderReplyIcon} />
                         )}
                     </>
                 );
@@ -807,6 +824,7 @@ export default function Chat({chatname, setChat = null, setRooms = null, isBigDe
                     if (message.image?.imageUrl) replyPayload.replyImage = message.image.imageUrl;
                     if (message.video?.videoUrl) replyPayload.replyVideo = message.video.videoUrl;
                     if (message.file?.fileUrl) replyPayload.replyFile = message.file;
+                    if (message.voice) replyPayload.replyAudio = message.voice;
 
                     return (
                         <ReplyIcon className="text-white absolute top-0 right-0 w-4 cursor-pointer" onClick={() => setReply(p => ({ ...p, ...replyPayload }))}/>
@@ -815,7 +833,6 @@ export default function Chat({chatname, setChat = null, setRooms = null, isBigDe
 
                 return (
                     <div key={index} className={commonClasses}>
-                        {renderReplyIcon()}
                         {renderHeader()}
                         {message.isSystemMessage ? <div className='text-gray-300 text-sm text-center'>{message.text}</div> : renderContent()}
                         {!message.isSystemMessage && (<div className='text-[10px] font-thin absolute bottom-0 right-0'>{new Date(message.createdAt).toLocaleTimeString('en-US', {hour: 'numeric',minute: 'numeric',hour12: true})}</div>)}

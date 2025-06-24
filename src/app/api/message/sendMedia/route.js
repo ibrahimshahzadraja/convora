@@ -67,23 +67,23 @@ export async function POST(req) {
         }
         image = await uploadOnCloudinary(file, type);
     } else if(type == "video"){
-        let error = fileSchema(file, 3, "Video");
+        let error = fileSchema(file, 20, "Video");
         if(error){
             return new ApiResponse(error, null, false, 400);
         }
         video = await uploadOnCloudinary(file, type);
     } else if(type == "voice"){
-        let error = fileSchema(file, 3, "Audio");
+        let error = fileSchema(file, 10, "Audio");
         if(error){
             return new ApiResponse(error, null, false, 400);
         }
         voice = await uploadOnCloudinary(file, type);
     } else if(type == "file"){
         if(file.size){
-            if(file.size > 3 * 1024 * 1024){
-                return new ApiResponse("File size must be less than 3MB", null, false, 400);
+            if(file.size > 10 * 1024 * 1024){
+                return new ApiResponse("File size must be less than 10MB", null, false, 400);
             }
-            if(!file.startsWith("application/") && !file.startsWith("text/") && !file.startsWith("image/") && !file.startsWith("video/") && !file.startsWith("audio/")){
+            if(!file.type.startsWith("application/") && !file.type.startsWith("text/") && !file.type.startsWith("image/") && !file.type.startsWith("video/") && !file.type.startsWith("audio/")){
                 return new ApiResponse("File type not supported", null, false, 400);
             }
         }

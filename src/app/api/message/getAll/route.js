@@ -95,6 +95,7 @@ export async function POST(req) {
                 "video.videoUrl": 1,
                 "file.fileUrl": 1,
                 "file.fileName": 1,
+                "voice": 1,
                 _id: 0 
               } 
             }
@@ -131,6 +132,13 @@ export async function POST(req) {
             $cond: {
               if: { $ne: ["$replyTo", ""] },
               then: "$replyMessage.text",
+              else: ""
+            }
+          },
+          replyAudio: {
+            $cond: {
+              if: { $ne: ["$replyTo", ""] },
+              then: "$replyMessage.voice",
               else: ""
             }
           },
