@@ -67,7 +67,7 @@ export async function POST(req) {
         }
         image = await uploadOnCloudinary(file, type);
     } else if(type == "video"){
-        let error = fileSchema(file, 20, "Video");
+        let error = fileSchema(file, 50, "Video");
         if(error){
             return new ApiResponse(error, null, false, 400);
         }

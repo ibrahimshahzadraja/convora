@@ -189,7 +189,7 @@ export default function Chat({chatname, setChat = null, setRooms = null, isBigDe
             }
         })
         .catch(error => {
-            console.error("Error uploading media:", error);
+            console.error("Error uploading image:", error);
         });
     }
 
@@ -459,6 +459,10 @@ export default function Chat({chatname, setChat = null, setRooms = null, isBigDe
 
     useEffect(() => {
         if(userName && chatDetails.chatname !== "Convora AI"){
+            if(!isBigDevice){
+                socket.emit("joinRoom", chatname);
+            }
+
             socket.on("userJoin", (username, text, profilePicture, cname) => {
                 if(cname !== chatname) return;
                 setMessages(m => [...m, {text, image: {imageUrl: "", imageName: ""},voice: "",video: {videoUrl: "", videoName: ""},file: {fileUrl: "", fileName: ""}, isSystemMessage: true, username: "", isSentByMe: false, createdAt: new Date().toISOString()}]);
@@ -615,7 +619,23 @@ export default function Chat({chatname, setChat = null, setRooms = null, isBigDe
         }
 
         return () => {
+            socket.off("userJoin");
+            socket.off("userLeft");
             socket.off("message");
+            socket.off("receiveImage");
+            socket.off("roomDeleted");
+            socket.off("kicked");
+            socket.off("banned");
+            socket.off("admin");
+            socket.off("user-typing");
+            socket.off("user-stopped-typing");
+            socket.off("user-recording");
+            socket.off("user-stopped-recording");
+            socket.off("chatProfileUpdate");
+            socket.off("backgroundImageChanged");
+            socket.off("receive-voice");
+            socket.off("receive-file");
+            socket.off("receive-video");
         };
     }, [userName, chatDetails]);
 
@@ -802,9 +822,9 @@ export default function Chat({chatname, setChat = null, setRooms = null, isBigDe
                             </div>
                         )}
                         {message.video?.videoUrl && (
-                            <div className={`relative max-w-[350px] mb-7 max-h-[200px] rounded-lg pt-6 ${message.isSentByMe ? "bg-[#333232]" : "bg-[#171616]"}`}>
+                            <div className={`relative mb-7 rounded-lg pt-6 ${message.isSentByMe ? "bg-[#333232]" : "bg-[#171616]"}`}>
                                 {renderReplyIcon()}
-                                <video className='rounded-lg' src={message.video.videoUrl} controls />
+                                <video className='rounded-lg max-h-[200px] max-w-[350px]' src={message.video.videoUrl} controls />
                             </div>
                         )}
                         {message.voice && (
