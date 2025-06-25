@@ -2,7 +2,7 @@
 import React from 'react'
 import { socket } from '@/socket';
 
-export default function AdminPowers({ isVisible, member, setChatDetails, chatname, setShowAdminPowers }) {
+export default function AdminPowers({ isVisible, member, setChatDetails, chatname, setShowAdminPowers, chatProfilePicture }) {
 
   async function sendSystemMessage(text) {
     const response = await fetch("/api/message/systemMessage", {
@@ -32,7 +32,7 @@ async function kick(username) {
             memberDetails: prevDetails.memberDetails.filter(member => member.username !== username),
             memberUsernames: prevDetails.memberUsernames.filter(member => member !== username)
         }));
-        socket.emit("kicked", {chatname, username, userAdmin: data.data.user});
+        socket.emit("kicked", {chatname, username, userAdmin: data.data.user, chatProfilePicture});
         await sendSystemMessage(`${data.data.user} kicked ${username}`);
     }
 }
@@ -56,7 +56,7 @@ async function ban(username, type) {
                   : member
           )
         }));
-        socket.emit("banned", {chatname, username, type, userAdmin: data.data.user});
+        socket.emit("banned", {chatname, username, type, userAdmin: data.data.user, chatProfilePicture});
         await sendSystemMessage(`${data.data.user} ${type == "Ban" ? "banned" : "unbanned"} ${username}`);
     }
 }

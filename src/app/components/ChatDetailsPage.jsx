@@ -368,7 +368,7 @@ export default function Details({chatname, setRooms = null, isBigDevice, setDisp
                                     </p>
                                     <p className='text-[#00FF85]'>Online</p>
                                 </div>
-                                {showAdminPowers && <AdminPowers isVisible={selectedMember === index} member={member} chatname={chatname} setChatDetails={setChatDetails} setShowAdminPowers={setShowAdminPowers} />}
+                                {showAdminPowers && <AdminPowers isVisible={selectedMember === index} member={member} chatname={chatname} setChatDetails={setChatDetails} setShowAdminPowers={setShowAdminPowers} chatProfilePicture={chatDetails.profilePicture} />}
                                 {(chatDetails.isOwner || chatDetails.isAdmin) && 
                                 !member.isOwner && 
                                 member.username !== userName && 
