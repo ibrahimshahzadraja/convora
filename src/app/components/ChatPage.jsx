@@ -787,7 +787,7 @@ export default function Chat({chatname, setChat = null, setRooms = null, isBigDe
         <div className={`w-full overflow-y-auto bg-cover bg-center flex-1`} style={{backgroundImage: chatDetails.backgroundImage ? `url(${chatDetails.backgroundImage})` : 'none',}} ref={scrollRef}>
             {messages.map((message, index) => {
                 const isSameSenderAsPrevious = messages[index - 1]?.username === message.username && !messages[index - 1]?.isSystemMessage;
-                const commonClasses = `text-white min-w-44 w-fit max-w-[80%] ${message.isSystemMessage ? 'bg-gray-900 mx-auto' : message.isSentByMe ? 'ml-auto' : 'mr-auto'} rounded-md px-3 py-2 my-4 mx-2 relative`;
+                const commonClasses = `text-white min-w-44 w-fit max-w-[90%] ${message.isSystemMessage ? 'bg-gray-900 mx-auto' : message.isSentByMe ? 'ml-auto' : 'mr-auto'} rounded-md px-3 py-2 my-4 mx-2 relative`;
 
                 const renderReplyPreview = () => (
                     <div className="bg-black/30 border-l-4 border-gray-400 pl-2 mb-2 text-sm rounded-sm">
@@ -818,13 +818,13 @@ export default function Chat({chatname, setChat = null, setRooms = null, isBigDe
                         {message.image?.imageUrl && (
                             <div className={`relative rounded-lg pt-6 ${message.isSentByMe ? "bg-[#333232]" : "bg-[#171616]"}`}>
                                 {renderReplyIcon()}
-                                <img src={message.image.imageUrl} alt={message.image.imageName} className="w-[350px] h-[200px] mb-2 rounded-md" />
+                                <img src={message.image.imageUrl} alt={message.image.imageName} className="w-[350px] h-[200px] mb-2 rounded-lg"/>
                             </div>
                         )}
                         {message.video?.videoUrl && (
-                            <div className={`relative mb-7 rounded-lg pt-6 ${message.isSentByMe ? "bg-[#333232]" : "bg-[#171616]"}`}>
+                            <div className={`relative rounded-lg pt-6 ${message.isSentByMe ? "bg-[#333232]" : "bg-[#171616]"}`}>
                                 {renderReplyIcon()}
-                                <video className='rounded-lg max-h-[200px] max-w-[350px]' src={message.video.videoUrl} controls />
+                                <video className="w-[350px] h-[200px] mb-2 rounded-lg" src={message.video.videoUrl} controls/>
                             </div>
                         )}
                         {message.voice && (
