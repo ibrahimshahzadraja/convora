@@ -16,9 +16,23 @@ export async function GET(req){
         return new ApiResponse("User is already verified", null, false, 400);
     }
 
-    if(user.verifyCodeExpiry < Date.now()){
-        await user.renewVerifyCode();
-        return new ApiResponse("Verify code expired. New code has been sent to your email.", null, false, 400);
+    if (user.verifyCodeAttempts <= 0 && user.verifyCodeAttemptsResetAt > Date.now()) {
+        return new ApiResponse("You have exceeded the number of attempts. Please wait before requesting a new code.", null, false, 429);
+    }
+
+    if (user.verifyCodeAttemptsResetAt < Date.now()) {
+        user.verifyCodeAttempts = 3;
+        user.verifyCodeAttemptsResetAt = Date.now() + 10 * 60 * 1000;
+        await user.save();
+    }
+
+    if(user.verifyCodeExpiry < Date.now()) {
+        try {
+            await user.renewVerifyCode();
+            return new ApiResponse("Verify code expired. New code has been sent...", null, false, 400);
+        } catch (err) {
+            return new ApiResponse(err.message, null, false, 429);
+        }
     }
 
     try {
@@ -27,5 +41,5 @@ export async function GET(req){
         return new ApiResponse(err.message, null, false, 429);
     }
 
-return new ApiResponse("Verification code sent to your email", null, true, 200);
+    return new ApiResponse("Verification code sent to your email", null, true, 200);
 }
