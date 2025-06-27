@@ -29,9 +29,21 @@ const userSchema = new mongoose.Schema({
         type: Date,
         default: () => Date.now() + 10 * 60 * 1000,
     },
+    verifyCodeAttempts: {
+        type: Number,
+        default: 3,
+    },
+    verifyCodeAttemptsResetAt: {
+        type: Date,
+        default: () => Date.now() + 10 * 60 * 1000,
+    },
     isVerified: {
         type: Boolean,
         default: false,
+    },
+    verifyCodeLastSentAt: {
+        type: Date,
+        default: Date.now,
     },
     chats:[
         {
@@ -71,12 +83,20 @@ userSchema.methods.isVerifyCodeCorrect = async function (verifyCode) {
     return await bcrypt.compare(verifyCode, this.verifyCode)
 }
 
-userSchema.methods.renewVerifyCode = async function () {
-    this.verifyCode = Math.floor(100000 + Math.random() * 900000)
+userSchema.methods.renewVerifyCode = async function (force = false) {
+    const now = Date.now();
+
+    if (!force && this.verifyCodeLastSentAt && now - this.verifyCodeLastSentAt.getTime() < 60 * 1000) {
+        throw new Error("Please wait 60 seconds before resending code.");
+    }
+
+    this.verifyCode = Math.floor(100000 + Math.random() * 900000);
+    this.verifyCodeExpiry = now + 10 * 60 * 1000;
+    this.verifyCodeLastSentAt = now;
+
     await sendEmail(this.email, this.verifyCode);
-    this.verifyCodeExpiry = Date.now() + 10 * 60 * 1000
-    await this.save({ validateBeforeSave: false })
-}
+    await this.save({ validateBeforeSave: false });
+};
 
 userSchema.methods.generateAccessToken = function () {
     return jwt.sign({

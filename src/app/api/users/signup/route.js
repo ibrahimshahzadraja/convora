@@ -75,7 +75,7 @@ export async function POST(req) {
         secure: process.env.NODE_ENV === 'production',
         path: '/',
         sameSite: 'strict',
-        maxAge: 600
+        maxAge: 3600
     });
 
     return response;

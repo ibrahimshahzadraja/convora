@@ -34,7 +34,7 @@ export async function POST(req) {
 
     const { chatname, username } = await req.json();
 
-    const userAdmin = await User.findById({userId});
+    const userAdmin = await User.findById(userId);
 
     if(!chatname){
         return new ApiResponse("Chatname is required", null, false, 400);
@@ -51,7 +51,7 @@ export async function POST(req) {
 
     const chat = await Chat.findOne({ chatname });
 
-    if(!(chat.owner == userId || chat.admins.includes(new mongoose.Types.ObjectId(userId)))){
+    if(!(chat.owner.toString() == userId || chat.admins.includes(new mongoose.Types.ObjectId(userId)))){
         return new ApiResponse("Access denied", null, false, 400);
     }
 

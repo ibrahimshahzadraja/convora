@@ -39,13 +39,18 @@ export async function POST(req){
         return new ApiResponse("Chatname is required", null, false, 400);
     }
 
-    
     const chat = await Chat.findOne({chatname, owner: new mongoose.Types.ObjectId(userId)});
-    const messages = await Message.deleteMany({sendTo: chat._id})
 
     if(!chat){
         return new ApiResponse("Chat not found", null, false, 400);
     }
+
+    if(chat.owner.toString() !== userId){
+        return new ApiResponse("You are not authorized to delete this chat", null, false, 403);
+    }       
+
+    const messages = await Message.deleteMany({sendTo: chat._id})
+
 
     await chat.deleteOne();
     

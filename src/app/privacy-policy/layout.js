@@ -1,7 +1,7 @@
 export async function generateMetadata() {
   
     return {
-      title: `Convora - Terms and conditions`,
+      title: `Convora - Privacy Policy`,
     };
   }
   

@@ -21,6 +21,11 @@ export async function GET(req){
         return new ApiResponse("Verify code expired. New code has been sent to your email.", null, false, 400);
     }
 
-    await user.renewVerifyCode();
-    return new ApiResponse("Verify code sent to your email", null, true, 200);
+    try {
+        await user.renewVerifyCode();
+    } catch (err) {
+        return new ApiResponse(err.message, null, false, 429);
+    }
+
+return new ApiResponse("Verification code sent to your email", null, true, 200);
 }

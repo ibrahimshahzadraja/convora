@@ -51,6 +51,10 @@ export async function POST(req) {
         return new ApiResponse("User not found", null, false, 400);
     }
 
+    if(!(chat.owner.toString() == userId || chat.admins.includes(new mongoose.Types.ObjectId(userId)))){
+        return new ApiResponse("Access denied", {isAuthorized: false}, false, 400)
+    }
+
     if(chat.admins.includes(new mongoose.Types.ObjectId(user._id))){
         chat.admins.pull(new mongoose.Types.ObjectId(user._id));
         await chat.save();

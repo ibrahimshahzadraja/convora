@@ -118,10 +118,12 @@ export default function Profile() {
                         </div>
                         <p className='text-[#438FFF] mr-2 cursor-pointer' onClick={subscribeUserToPush}>{isNotificationEnabled ? "ON" : "OFF"}</p>
                     </div>
-                    <div className='flex items-center gap-3 my-2'>
-                        <AiOutlineLock />
-                        <p>Privacy policy</p>
-                    </div>
+                    <Link href={"/privacy-policy"}>
+                        <div className='flex items-center gap-3 my-2'>
+                            <AiOutlineLock />
+                            <p>Privacy policy</p>
+                        </div>
+                    </Link>
                 </div>
             </div>
         </div>
