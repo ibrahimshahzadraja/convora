@@ -4,6 +4,7 @@ import ApiResponse from "@/helpers/ApiResponse";
 import mongoose from "mongoose";
 import Chat from "@/models/Chat";
 import auth from "@/helpers/auth";
+import User from "@/models/User";
 
 export async function POST(req) {
 
@@ -47,11 +48,74 @@ export async function POST(req) {
         return new ApiResponse("Message id is required", null, false, 400);
     }
 
-    const chat = await Chat.findOne({chatname});
+    const chat = await Chat.aggregate([
+        {
+            $match: {chatname}
+        },
+        {
+            $lookup: {
+                from: "users",
+                localField: "owner",
+                foreignField: "_id",
+                as: "ownerDetails"
+            }
+        },
+        {
+            $lookup: {
+                from: "users",
+                localField: "members",
+                foreignField: "_id",
+                as: "membersArray"
+            }
+        },
+        {
+            $lookup: {
+                from: "users",
+                localField: "banned",
+                foreignField: "_id",
+                as: "bannedArray"
+            }
+        },
+        {
+            $addFields: {
+                isOwner: { $eq: ["$owner", new mongoose.Types.ObjectId(userId)] },
+                isMember: { $in: [new mongoose.Types.ObjectId(userId), "$members"] },
+                isBanned: { $in: [new mongoose.Types.ObjectId(userId), "$banned"] }
+            }
+        },
+        {
+            $addFields: {
+                memberUsernames: {
+                    $concatArrays: [
+                        [{ $arrayElemAt: ["$ownerDetails.username", 0] }],
+                        "$membersArray.username"
+                    ]
+                },
+                bannedUsernames: "$bannedArray.username",
+            },
+        },
+        {
+            $project:{
+                _id: 1,
+                isOwner: 1,
+                isMember: 1,
+                isBanned: 1,
+                memberUsernames: 1,
+                bannedUsernames: 1
+            }
+        }
+    ]).then(res => res[0]);
+
+    if(!(chat.isOwner || chat.isMember) || chat.isBanned){
+        return new ApiResponse("You cannot message in this chat", null, false, 400);
+    }
 
     let message;
 
     if(replyId){
+        if(!chat.memberUsernames.includes(replyUsername) || chat.bannedUsernames.includes(replyUsername)){
+            return new ApiResponse("You cannot reply to a person that does not exists", null, false, 400);
+        }
         message = new Message({
             id,
             text,
