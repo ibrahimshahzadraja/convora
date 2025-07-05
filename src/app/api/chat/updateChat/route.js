@@ -6,6 +6,7 @@ import auth from "@/helpers/auth";
 import { uploadOnCloudinary } from "@/lib/uploadOnCloudinary";
 import Chat from "@/models/Chat";
 import fileSchema from "@/schemas/fileSchema";
+import Message from "@/models/Message";
 
 export async function POST(req){
     
@@ -114,6 +115,29 @@ export async function POST(req){
     }
 
     await chat.save();
+
+    let text;
+
+    if(isChatnameChanged && isProfilePictureChanged && isDescriptionChanged){
+        text = `${authData.username} updated chat profile`
+    } else if(isChatnameChanged){
+        text = `${authData.username} changed chatname from ${chatname} to ${convoname}`
+    } else if(isProfilePictureChanged){
+        text = `${authData.username} updated chat profile picture`
+    } else if(isDescriptionChanged){
+        text = `${authData.username} updated chat description`
+    } else{
+        text = `${authData.username} updated chat profile`
+    }
+
+    const message = new Message({
+        text,
+        id: "NULL",
+        isSystemMessage: true,
+        sendTo: chat._id,
+        sendBy: new mongoose.Types.ObjectId(userId)
+    });
+    await message.save();
 
     const response = new ApiResponse("Chat updated successfully", {chatname: chat.chatname, profilePicture: chat.profilePicture, user: user.username, isProfilePictureChanged, isChatnameChanged, isDescriptionChanged}, true, 200);
 

@@ -44,18 +44,6 @@ export default function Chat() {
         }
     }, []);
 
-    async function sendSystemMessage(text) {
-      const response = await fetch("/api/message/systemMessage", {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({chatname, text, id: "NULL"}),
-      });
-  
-      const data = await response.json();
-    }
-
   const joinRoom = async (d) => {
     if(!d.password) return;
     const response = await fetch("/api/chat/join", {
@@ -72,7 +60,6 @@ export default function Chat() {
         const rooms = JSON.parse(localStorage.getItem("rooms")) || [];
         rooms.push({chatname, profilePicture: data.data.profilePicture, messageText: "You joined the chat"});
         localStorage.setItem("rooms", JSON.stringify(rooms));
-        await sendSystemMessage(`${userDetails.username} joined the chat`);
         router.push(`/chat/${encodeURIComponent(chatname)}`);
     } else{
       toast.error(data.message);

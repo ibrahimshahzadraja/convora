@@ -24,7 +24,7 @@ export default async function auth(req) {
 		        const { accessToken, refreshToken } = await generateAccessAndRefreshToken(user._id);
 				req.userId = decodedToken?._id;
 				
-				return {accessToken, refreshToken, isAuthorized: true, tokenChanged: true};
+				return {accessToken, refreshToken, isAuthorized: true, tokenChanged: true, username: user.username};
 			}
 		
 			const decodedToken = jwt.verify(accessTokenCookie, process.env.ACCESS_TOKEN_SECRET);

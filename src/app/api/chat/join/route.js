@@ -3,6 +3,7 @@ import { dbConnect } from "@/dbConfig/dbConfig";
 import Chat from "@/models/Chat";
 import auth from "@/helpers/auth";
 import mongoose from "mongoose";
+import Message from "@/models/Message";
 
 export async function POST(req) {
 
@@ -65,7 +66,16 @@ export async function POST(req) {
     chat.members.push(userId);
     await chat.save();
 
-    const response = new ApiResponse("Succefully joined the room", {profilePicture: chat.profilePicture}, true, 200);
+    const message = new Message({
+        text: `${authData.username} joined the chat`,
+        id: "NULL",
+        isSystemMessage: true,
+        sendTo: chat._id,
+        sendBy: new mongoose.Types.ObjectId(userId)
+    });
+    await message.save();
+
+    const response = new ApiResponse("Room joined successfully", {profilePicture: chat.profilePicture}, true, 200);
 
     if(authData.tokenChanged){
 		response.cookies.set('accessToken', authData.accessToken, {

@@ -4,6 +4,7 @@ import Chat from "@/models/Chat";
 import auth from "@/helpers/auth";
 import User from "@/models/User";
 import mongoose from "mongoose";
+import Message from "@/models/Message";
 
 export async function POST(req) {
 
@@ -64,6 +65,15 @@ export async function POST(req) {
         { chatname },
         { $pull: { members: user._id } }
     );
+
+    const message = new Message({
+        text: `${authData.username} kicked ${username}`,
+        id: "NULL",
+        isSystemMessage: true,
+        sendTo: chat._id,
+        sendBy: new mongoose.Types.ObjectId(userId)
+    });
+    await message.save();
 
     const response = new ApiResponse("Kicked successfully", {user: userAdmin.username}, true, 200);
 

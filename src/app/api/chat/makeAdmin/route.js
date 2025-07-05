@@ -4,6 +4,7 @@ import { dbConnect } from "@/dbConfig/dbConfig";
 import mongoose from "mongoose";
 import auth from "@/helpers/auth";
 import User from "@/models/User";
+import Message from "@/models/Message";
 
 export async function POST(req) {
 
@@ -58,6 +59,16 @@ export async function POST(req) {
     if(chat.admins.includes(new mongoose.Types.ObjectId(user._id))){
         chat.admins.pull(new mongoose.Types.ObjectId(user._id));
         await chat.save();
+
+        const message = new Message({
+            text: `${username} is removed as admin`,
+            id: "NULL",
+            isSystemMessage: true,
+            sendTo: chat._id,
+            sendBy: new mongoose.Types.ObjectId(userId)
+        });
+        await message.save();
+
         const response = new ApiResponse("Admin removed successfully", null, true, 200);
 
         if(authData.tokenChanged){
@@ -82,6 +93,16 @@ export async function POST(req) {
     } else{
         chat.admins.push(new mongoose.Types.ObjectId(user._id));
         await chat.save();
+
+        const message = new Message({
+            text: `${username} is now an admin`,
+            id: "NULL",
+            isSystemMessage: true,
+            sendTo: chat._id,
+            sendBy: new mongoose.Types.ObjectId(userId)
+        });
+        await message.save();
+
         const response = new ApiResponse("Admin created successfully", null, true, 200);
 
         if(authData.tokenChanged){

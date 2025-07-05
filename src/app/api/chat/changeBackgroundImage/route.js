@@ -4,6 +4,7 @@ import { dbConnect } from "@/dbConfig/dbConfig";
 import auth from "@/helpers/auth";
 import { uploadOnCloudinary } from "@/lib/uploadOnCloudinary";
 import fileSchema from "@/schemas/fileSchema";
+import Message from "@/models/Message";
 
 export async function POST(req) {
 
@@ -68,6 +69,15 @@ export async function POST(req) {
 
     chat.backgroundImage = url;
     await chat.save({validateBeforeSave: false});
+
+    const message = new Message({
+        text: `${authData.username} updated chat background image`,
+        id: "NULL",
+        isSystemMessage: true,
+        sendTo: chat._id,
+        sendBy: new mongoose.Types.ObjectId(userId)
+    });
+    await message.save();
 
     const response = new ApiResponse("Background Image updated successfully", url, true, 200);
 

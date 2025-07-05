@@ -4,6 +4,7 @@ import { dbConnect } from "@/dbConfig/dbConfig";
 import auth from "@/helpers/auth";
 import User from "@/models/User";
 import mongoose from "mongoose";
+import Message from "@/models/Message";
 
 export async function POST(req) {
 
@@ -73,6 +74,15 @@ export async function POST(req) {
 
     chat.members.push(user._id);
     await chat.save({validateBeforeSave: false});
+
+    const message = new Message({
+        text: `${authData.username} added ${username}`,
+        id: "NULL",
+        isSystemMessage: true,
+        sendTo: chat._id,
+        sendBy: new mongoose.Types.ObjectId(userId)
+    });
+    await message.save();
 
     const response = new ApiResponse("User added successfully", {username: user.username, profilePicture: user.profilePicture}, true, 200);
 

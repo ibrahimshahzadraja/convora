@@ -18,18 +18,6 @@ export default function EditProfile({chatname, setRooms = null, isBigDevice, set
 
     const router = useRouter();
 
-    async function sendSystemMessage(text, chatname) {
-        const response = await fetch("/api/message/systemMessage", {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({chatname, text, id: "NULL"}),
-        });
-
-        const data = await response.json();
-    }
-
     async function getChat() {
         try {
             const response = await fetch("/api/chat/get",
@@ -78,16 +66,10 @@ export default function EditProfile({chatname, setRooms = null, isBigDevice, set
         }
         if(data.success){
             toast.success(data.message);
-            if(data.data.isDescriptionChanged){
-                await sendSystemMessage(`${data.data.user} updated chat description`, data.data.chatname);
-            } else if(data.data.isChatnameChanged || data.data.isProfilePictureChanged){
-                let message = data.data.isProfilePictureChanged ? `${data.data.user} updated chat profile` : `${data.data.user} changed chat name from ${chatname} to ${data.data.chatname}`;
-                await sendSystemMessage(message, data.data.chatname);
-                if(isBigDevice && setRooms !== null){
-                    setRooms(prevRooms => prevRooms.map(room => room.chatname === chatname ? { ...room,  chatname: data.data.chatname, profilePicture: data.data.profilePicture} : room));
-                }
-                socket.emit("chatProfileUpdate", {oldName: chatname, newName: data.data.chatname, profilePicture: data.data.profilePicture, message})
+            if(isBigDevice && setRooms !== null){
+                setRooms(prevRooms => prevRooms.map(room => room.chatname === chatname ? { ...room,  chatname: data.data.chatname, profilePicture: data.data.profilePicture} : room));
             }
+            socket.emit("chatProfileUpdate", {oldName: chatname, newName: data.data.chatname, profilePicture: data.data.profilePicture, message})
             setChatDetails(data.data);
             setImageUrl(data.data.profilePicture);
         } else{

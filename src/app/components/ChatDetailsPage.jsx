@@ -78,18 +78,6 @@ export default function Details({chatname, setRooms = null, isBigDevice, setDisp
         }
     }
 
-    async function sendSystemMessage(text) {
-        const response = await fetch("/api/message/systemMessage", {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({chatname, text, id: "NULL"}),
-        });
-
-        const data = await response.json();
-    }
-
     async function leaveChat() {
         const response = await fetch("/api/chat/leave", {
             method: 'POST',
@@ -106,7 +94,6 @@ export default function Details({chatname, setRooms = null, isBigDevice, setDisp
             }
             toast.success(data.message);
             socket.emit("leaveRoom", {chatname, username: userName});
-            await sendSystemMessage(`${userName} left the chat`);
             handleBack();
         } else{
               toast.error(data.message);
@@ -169,7 +156,6 @@ export default function Details({chatname, setRooms = null, isBigDevice, setDisp
             }));
             toast.success(data.message);
             socket.emit("addUser", {chatname, username: data.data.username, text: `${userName} added ${data.data.username}`, profilePicture: data.data.profilePicture, chatProfilePicture: chatDetails.profilePicture});
-            await sendSystemMessage(`Admin added ${data.data.username}`);
         } else{
             toast.error(data.message);
         }

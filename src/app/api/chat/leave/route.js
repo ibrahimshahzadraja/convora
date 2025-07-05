@@ -3,6 +3,7 @@ import { dbConnect } from "@/dbConfig/dbConfig";
 import Chat from "@/models/Chat";
 import auth from "@/helpers/auth";
 import mongoose from "mongoose";
+import Message from "@/models/Message";
 
 export async function POST(req) {
 
@@ -59,6 +60,14 @@ export async function POST(req) {
         }
       );
       
+    const message = new Message({
+        text: `${authData.username} has left the chat`,
+        id: "NULL",
+        isSystemMessage: true,
+        sendTo: chat._id,
+        sendBy: new mongoose.Types.ObjectId(userId)
+    });
+    await message.save();
 
     const response = new ApiResponse("Room left successfully", null, true, 200);
 
