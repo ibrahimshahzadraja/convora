@@ -22,8 +22,7 @@ export default function Home() {
     const [display, setDisplay] = useState("DefaultPage");
     const [currentRoom, setCurrentRoom] = useState('');
     const [userName, setUserName] = useState("");
-
-    const isBigDevice = useMediaQuery({'minWidth': 1024});
+    const [hasMounted, setHasMounted] = useState(false);
 
     async function getRooms() {
         const res = await fetch("/api/chat/getAll", {
@@ -85,6 +84,7 @@ export default function Home() {
 
 
     useEffect(() => {
+        setHasMounted(true);
         setRooms(JSON.parse(localStorage.getItem("rooms")) || []);
         setFilteredRooms(JSON.parse(localStorage.getItem("rooms")) || []);
         if(localStorage.getItem("username")){
@@ -324,6 +324,10 @@ export default function Home() {
 
         }
     }, [userName, rooms]);
+
+    const isBigDevice = useMediaQuery({'minWidth': 1024});
+
+    if (!hasMounted) return null;
 
     return (
         <>

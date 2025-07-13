@@ -85,8 +85,6 @@ export default function Chat({chatname, setChat = null, setRooms = null, setDisp
             });
             const data = await response.json();
 
-            console.log(data.data);
-
             if(!data.data.isAuthorized){
                 handleBack();
             }

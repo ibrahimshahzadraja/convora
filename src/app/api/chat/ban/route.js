@@ -4,6 +4,7 @@ import Chat from "@/models/Chat";
 import auth from "@/helpers/auth";
 import User from "@/models/User";
 import Message from "@/models/Message";
+import mongoose from "mongoose";
 
 export async function POST(req) {
 
@@ -65,7 +66,7 @@ export async function POST(req) {
     if (isBanned) {
         chat.banned.pull(user._id);
         await chat.save();
-
+        
         const message = new Message({
             text: `${authData.username} unbanned ${username}`,
             id: "NULL",
@@ -74,7 +75,7 @@ export async function POST(req) {
             sendBy: new mongoose.Types.ObjectId(userId)
         });
         await message.save();
-
+        
         const response = new ApiResponse("User unbanned successfully", {user: userAdmin.username}, true, 200);
 
         if(authData.tokenChanged){
