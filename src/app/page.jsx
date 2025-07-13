@@ -11,6 +11,7 @@ import ChatDetailsPage from './components/ChatDetailsPage'
 import ChatEditPage from './components/ChatEditPage'
 import { socket } from '@/socket';
 import { useRouter } from 'next/navigation';
+import { useMediaQuery } from 'react-responsive';
 
 export default function Home() {
     const router = useRouter();
@@ -18,16 +19,11 @@ export default function Home() {
     const [chatname, setChatname] = useState("");
     const [rooms, setRooms] = useState([]);
     const [filteredRooms, setFilteredRooms] = useState([]);
-    const [isBigDevice, setIsBigDevice] = useState(false);
     const [display, setDisplay] = useState("DefaultPage");
     const [currentRoom, setCurrentRoom] = useState('');
     const [userName, setUserName] = useState("");
 
-    useEffect(() => {
-        if (typeof window !== 'undefined' && window.outerWidth >= 1024){
-            setIsBigDevice(true);
-        }
-    }, []);
+    const isBigDevice = useMediaQuery({'minWidth': 1024});
 
     async function getRooms() {
         const res = await fetch("/api/chat/getAll", {
@@ -364,9 +360,9 @@ export default function Home() {
             </div>
             {isBigDevice && <div className="lg:w-[70%]">
                 {display === "DefaultPage" && <DefaultPage /> }
-                {display == "Room" && <ChatPage chatname={currentRoom} setChat={setCurrentRoom} setRooms={setFilteredRooms} isBigDevice={isBigDevice} setDisplay={setDisplay} /> }
-                {display == "Details" && <ChatDetailsPage chatname={currentRoom} setRooms={setFilteredRooms} isBigDevice={isBigDevice} setDisplay={setDisplay} /> }
-                {display == "Edit" && <ChatEditPage chatname={currentRoom} setRooms={setFilteredRooms} isBigDevice={isBigDevice} setDisplay={setDisplay} /> }
+                {display == "Room" && <ChatPage chatname={currentRoom} setChat={setCurrentRoom} setRooms={setFilteredRooms} setDisplay={setDisplay} /> }
+                {display == "Details" && <ChatDetailsPage chatname={currentRoom} setRooms={setFilteredRooms} setDisplay={setDisplay} /> }
+                {display == "Edit" && <ChatEditPage chatname={currentRoom} setRooms={setFilteredRooms} setDisplay={setDisplay} /> }
             </div>}
         </div>
         </>

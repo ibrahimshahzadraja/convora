@@ -14,10 +14,11 @@ import { BsFillSendFill } from "react-icons/bs";
 import FileSend from '@/app/components/FileSend';
 import FileMessage from '@/app/components/FileMessage';
 import VoiceMessage from '@/app/components/VoiceMessage';
+import { useMediaQuery } from 'react-responsive';
 
 let typingTimeout;
 
-export default function Chat({chatname, setChat = null, setRooms = null, isBigDevice, setDisplay = null}) {
+export default function Chat({chatname, setChat = null, setRooms = null, setDisplay = null}) {
     const router = useRouter();
 
     chatname = decodeURIComponent(chatname);
@@ -48,6 +49,8 @@ export default function Chat({chatname, setChat = null, setRooms = null, isBigDe
 
     const imageInputRef = useRef(null);
     const scrollRef = useRef(null);
+
+    const isBigDevice = useMediaQuery({'minWidth': 1024});
 
     async function getMessages() {
         try {
@@ -464,6 +467,8 @@ export default function Chat({chatname, setChat = null, setRooms = null, isBigDe
             if(!isBigDevice){
                 socket.emit("joinRoom", chatname);
             }
+
+            socket.emit("register", userName);
 
             socket.on("userJoin", (username, text, profilePicture, cname) => {
                 if(cname !== chatname) return;

@@ -112,7 +112,7 @@ export default function EditProfile() {
         <h1 className="text-lg font-semibold mx-auto">Edit Profile</h1>
     </div>
     <div className='w-full flex justify-center my-8'>
-        <form onSubmit={handleSubmit(updateProfile)} id='update-profile-form' className='flex flex-col mt-2 items-center gap-8 sm:w-[400px] w-[80%]'>
+        <form onSubmit={handleSubmit(updateProfile)} id='update-profile-form' className='flex flex-col mt-2 items-center gap-8 sm:w-[400px] w-[80%]' autoComplete="off">
             <div className='text-slate-400 flex flex-col items-center w-full'>
                 <div className="flex items-center justify-center w-full">
                     <label htmlFor="dropzone-file" 

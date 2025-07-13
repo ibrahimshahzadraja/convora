@@ -3,10 +3,16 @@ import React, {useRef} from 'react'
 import { socket } from '@/socket';
 import Link from 'next/link';
 import { toast } from 'react-toastify';
+import { useMediaQuery } from 'react-responsive';
+import { useRouter } from 'next/navigation';
 
-export default function AdminSideMenu({setChatDetails, chatname}) {
+export default function AdminSideMenu({setChatDetails, chatname, setDisplay}) {
 
     const backgroundImageRef = useRef(null);
+
+    const router = useRouter();
+
+    const isBigDevice = useMediaQuery({'minWidth': 1024});
 
     async function setBackgroundImage(e) {
         const file = e.target.files[0];
@@ -37,9 +43,9 @@ export default function AdminSideMenu({setChatDetails, chatname}) {
 
   return (
     <div className={`w-28 bg-[#200F2F] rounded-md select-none absolute right-16 flex flex-col z-50 divide-y divide-gray-700`}>
-            <Link href={`/chat/${encodeURIComponent(chatname)}/edit-chat`}>
+            <div onClick={() => {if(isBigDevice) setDisplay("Edit"); else router.push(`/chat/${encodeURIComponent(chatname)}/edit-chat`)}}>
                 <p className='text-[#6509C0] text-center rounded-sm py-3 cursor-pointer hover:bg-[#2d1846] transition-colors'>Edit Convo</p>
-            </Link>
+            </div>
             <div className='relative hover:bg-[#2d1846] rounded-sm transition-colors'>
                 <p className='text-[#6509C0] text-center rounded-sm py-3 cursor-pointer hover:bg-[#2d1846] transition-colors'>Change Chat Background</p>
                 <input 

@@ -52,7 +52,7 @@ export default function createRoom(){
             </div>
             <h1 className='text-3xl text-white font-medium my-2'>Create Your Convo</h1>
             <p className="text-[#A4A4A4]">chat with friends anytime</p>
-            <form onSubmit={handleSubmit(createRoom)} id='create-room-form' className='flex flex-col mt-2 items-center gap-5 sm:w-[400px] w-[80%]'>
+            <form onSubmit={handleSubmit(createRoom)} id='create-room-form' className='flex flex-col mt-2 items-center gap-5 sm:w-[400px] w-[80%]' autoComplete="off">
                 <div className='text-slate-400 flex flex-col items-center w-full'>
                     <label className='text-sm font-medium text-[#A4A4A4] self-start mb-2' htmlFor="avatar">Profile Picture</label>
                     <div className="flex items-center justify-center w-full">

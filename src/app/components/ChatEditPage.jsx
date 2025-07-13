@@ -5,11 +5,14 @@ import { useForm } from 'react-hook-form';
 import { useRouter } from "next/navigation";
 import { toast } from 'react-toastify';
 import { socket } from '@/socket';
+import { useMediaQuery } from 'react-responsive';
 
-export default function EditProfile({chatname, setRooms = null, isBigDevice, setDisplay = null}) {
+export default function EditProfile({chatname, setRooms = null, setDisplay = null}) {
 
     const [imageUrl, setImageUrl] = useState();
     const [chatDetails, setChatDetails] = useState({});
+
+    const isBigDevice = useMediaQuery({'minWidth': 1024});
 
     const { register, handleSubmit, watch, formState: { errors, isSubmitting } } = useForm();
     const fileInput = watch('profilePicture');
@@ -109,7 +112,7 @@ export default function EditProfile({chatname, setRooms = null, isBigDevice, set
         <h1 className="text-lg font-semibold mx-auto">Edit Convo</h1>
     </div>
     <div className='w-full flex justify-center my-8'>
-        <form onSubmit={handleSubmit(updateChat)} id='update-chat-form' className='flex flex-col mt-2 items-center gap-8 sm:w-[400px] w-[80%]'>
+        <form onSubmit={handleSubmit(updateChat)} id='update-chat-form' className='flex flex-col mt-2 items-center gap-8 sm:w-[400px] w-[80%]' autoComplete="off">
             <div className='text-slate-400 flex flex-col items-center w-full'>
                 <div className="flex items-center justify-center w-full">
                     <label htmlFor="dropzone-file" 

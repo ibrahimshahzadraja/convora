@@ -51,7 +51,7 @@ export default function Signup() {
                     <h1 className='text-2xl font-semibold text-[#504F50]'>Convora</h1>
                 </div>
                 <h1 className="text-white text-2xl font-semibold my-2">SIGN UP</h1>
-                <form onSubmit={handleSubmit(onSubmit)} id='signup-form' className='flex flex-col mt-2 items-center gap-4 sm:w-[320px] w-[75%]'>
+                <form onSubmit={handleSubmit(onSubmit)} id='signup-form' className='flex flex-col mt-2 items-center gap-4 sm:w-[320px] w-[75%]' autoComplete="off">
                     <div className='text-slate-400 flex flex-col items-center w-full'>
                         <div className="flex items-center justify-center w-full">
                             <label htmlFor="dropzone-file" 

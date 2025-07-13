@@ -45,7 +45,7 @@ export default function Login(){
                 <h1 className='text-2xl font-semibold text-[#504F50]'>Convora</h1>
             </div>
             <h1 className="text-white text-2xl font-semibold mt-8">LOGIN</h1>
-            <form onSubmit={handleSubmit(onSubmit)} id='signup-form' className='flex flex-col mt-2 items-center justify-center h-full gap-5 sm:w-[320px] w-[75%]'>
+            <form onSubmit={handleSubmit(onSubmit)} id='signup-form' className='flex flex-col mt-2 items-center justify-center h-full gap-5 sm:w-[320px] w-[75%]' autoComplete="off">
                 <div className="w-full">
                     <div className="relative">
                         <input type="email" placeholder=" " className='w-full bg-[#262626] px-3 pt-4 pb-1 rounded-md border-[1px] border-[#4d4d4d] text-[#cfcfcf] text-sm peer placeholder-transparent focus:outline-none' {...register("email", {required: {value: true, message: "This field is required"}, maxLength: {value: 50, message: 'Email must be at most 50 characters long.'}})} />

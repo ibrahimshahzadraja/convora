@@ -83,7 +83,7 @@ export default function Chat() {
     <div className='flex flex-col justify-center items-center h-screen'>
       <div className='md:w-[30%] sm:w-[50%] w-[90%] flex flex-col justify-center items-center gap-6'>
         <h1 className='text-3xl font-semibold'>{chatname}</h1>
-        <form onSubmit={handleSubmit(joinRoom)} className='relative w-full flex flex-col justify-center items-center gap-6'>
+        <form onSubmit={handleSubmit(joinRoom)} className='relative w-full flex flex-col justify-center items-center gap-6' autoComplete="off">
           <div className="w-full">
             <div className="relative">
                 <input type="password" placeholder=" " className='w-full bg-[#030E1E] px-3 pt-5 pb-2 rounded-md border-[1px] border-[#4d4d4d] text-[#A4A4A4] peer placeholder-transparent focus:outline-none' {...register("password", {

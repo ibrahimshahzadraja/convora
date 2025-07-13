@@ -6,6 +6,6 @@ export default function Chat(){
     let { chatname } = useParams();
 
     return(<>
-        <ChatDetailsPage chatname={chatname} isBigDevice={false}  />
+        <ChatDetailsPage chatname={chatname} />
     </>)
 }

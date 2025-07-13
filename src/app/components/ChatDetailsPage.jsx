@@ -14,8 +14,9 @@ import AdminSideMenu from '@/app/components/AdminSideMenu';
 import { toast } from 'react-toastify';
 import { IoClose } from "react-icons/io5";
 import { IoPersonAdd } from "react-icons/io5";
+import { useMediaQuery } from 'react-responsive';
 
-export default function Details({chatname, setRooms = null, isBigDevice, setDisplay = null}) {
+export default function Details({chatname, setRooms = null, setDisplay = null}) {
 
     chatname = decodeURIComponent(chatname);
 
@@ -31,6 +32,8 @@ export default function Details({chatname, setRooms = null, isBigDevice, setDisp
     const [searchQuery, setSearchQuery] = useState("");
     const [showAddUser, setShowAddUser] = useState(false);
     const addUserRef = useRef(null);
+
+    const isBigDevice = useMediaQuery({'minWidth': 1024});
     
     async function getChatDetails() {
         try {
@@ -297,7 +300,7 @@ export default function Details({chatname, setRooms = null, isBigDevice, setDisp
                 <FaArrowLeft className='absolute top-4 left-6' />
             </div>
             {chatDetails.isOwner && <IoMdMore className='absolute top-4 right-6 h-7 w-7 cursor-pointer' onClick={() => setShowAdminSideMenu(p => !p)} />}
-            {showAdminSideMenu && <AdminSideMenu setChatDetails={setChatDetails} chatname={chatname} /> }
+            {showAdminSideMenu && <AdminSideMenu setChatDetails={setChatDetails} chatname={chatname} setDisplay={setDisplay} /> }
             {(chatDetails.isAdmin || chatDetails.isOwner) && (
                 showAddUser ? (
                     <div ref={addUserRef} className={`absolute top-[15px] ${!chatDetails.isOwner ? 'right-14' : 'right-6'} flex items-center gap-2`}>
