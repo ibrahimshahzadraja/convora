@@ -10,6 +10,7 @@ import Options from '../components/Options';
 import Link from 'next/link';
 import { toast } from 'react-toastify';
 import { useRouter } from "next/navigation";
+import { TiUserDeleteOutline } from "react-icons/ti";
 
 export default function Profile() {
 
@@ -78,12 +79,31 @@ export default function Profile() {
             });
             const data = await response.json();
             if(data.success){
+                localStorage.clear();
                 toast.success(data.message);
                 router.push("/login");
             } else{
                 toast.error("Logout was unsuccessfull. Try Again!");
             }
     }
+
+    async function deleteAccount(){
+        const response = await fetch("/api/users/deleteAccount",
+            {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            });
+            const data = await response.json();
+            if(data.success){
+                localStorage.clear();
+                toast.success(data.message);
+                router.push("/login");
+            } else{
+                toast.error("Account deletion was unsuccessfull. Try Again!");
+            }
+        }
 
     return (
         <>
@@ -124,6 +144,12 @@ export default function Profile() {
                             <p>Privacy policy</p>
                         </div>
                     </Link>
+                    <div className='flex items-center justify-between gap-3 my-2 cursor-pointer' onClick={deleteAccount}>
+                        <div className='flex items-center gap-3'>
+                            <TiUserDeleteOutline />
+                            <p>Delete Account</p>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

@@ -79,7 +79,7 @@ export default function Login(){
                     </label>
                     <p>Remember Me</p>
                   </div>
-                  <p>Forgot Password?</p>
+                  <Link href="/forgot-password">Forgot Password?</Link>
                 </div>
                 <button disabled={isSubmitting} type='submit' className="w-[70%] rounded-3xl text-white bg-[#1317DD] hover:bg-[#181aa3] py-2 font-semibold text-lg">
                     {isSubmitting && <svg aria-hidden="true" role="status" className="inline w-4 h-4 me-3 text-white animate-spin" viewBox="0 0 100 101" fill="none" xmlns="http://www.w3.org/2000/svg">
